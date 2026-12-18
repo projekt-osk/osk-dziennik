@@ -28,13 +28,13 @@ const czekajPg = async (fn, ms = 4000) => { const t0 = Date.now(); for (;;) { tr
 
 await przypadek("P-045: dokumenty pg – tylko dozwolone pola, „zajęte” bez danych, filtr daty i statusów", async () => {
   await start({ dane: dane(), data: "2026-12-18T10:00" });
-  const s = await czekajPg((s) => { assert.ok(s.pg_jazdy && s.pg_kursanci, "brak kolekcji pg"); assert.equal(Object.keys(s.pg_jazdy).length, 7); return s; });
-  assert.deepEqual(Object.keys(s.pg_jazdy).sort(), ["J_0005", "J_0006", "J_0011", "J_0012", "J_0101", "J_0105", "J_0108"]);
+  const s = await czekajPg((s) => { assert.ok(s.pg_jazdy && s.pg_kursanci, "brak kolekcji pg"); assert.equal(Object.keys(s.pg_jazdy).length, 6); return s; });
+  assert.deepEqual(Object.keys(s.pg_jazdy).sort(), ["J_0005", "J_0006", "J_0011", "J_0012", "J_0101", "J_0108"]);
   const POLA_K = ["data", "do", "etykieta", "h", "kursant", "od", "rodzaj", "status", "uwagi"];
   for (const id of ["J_0005", "J_0006", "J_0011", "J_0012", "J_0101", "J_0108"]) assert.deepEqual(Object.keys(s.pg_jazdy[id]).sort(), POLA_K, id);
   assert.equal(s.pg_jazdy.J_0011.kursant, "ID_004"); assert.ok(!("platnosc" in s.pg_jazdy.J_0011) && !("kwota" in s.pg_jazdy.J_0011));
   assert.equal(s.pg_jazdy.J_0101.uwagi, "parkowanie");
-  assert.deepEqual(s.pg_jazdy.J_0105, { data: "2027-01-05", od: 900, do: 1020, zajete: true });
+  assert.equal(s.pg_jazdy.J_0105, undefined, "inni kursanci nie mogą trafić do pg");
   assert.ok(!JSON.stringify(s.pg_jazdy).includes("ID_001") && !JSON.stringify(s.pg_jazdy).includes("TAJNE"));
   assert.deepEqual(Object.keys(s.pg_kursanci).sort(), ["ID_002", "ID_004"]);
   const k = s.pg_kursanci.ID_002;
@@ -57,7 +57,7 @@ await przypadek("P-045: odznaczenie „OSK Kowalik” usuwa kartę, jazdy → �
   const s = await czekajPg((s) => { assert.ok(!s.pg_kursanci.ID_002); assert.ok(!s.pg_jazdy.J_0101); return s; });
   assert.ok(!("osk_kowalik" in s.kursanci.ID_002));
   assert.ok(!s.pg_jazdy.J_0005 && !s.pg_jazdy.J_0006);
-  assert.deepEqual(s.pg_jazdy.J_0108, { data: "2027-01-08", od: 600, do: 720, zajete: true });
+  assert.equal(s.pg_jazdy.J_0108, undefined, "po odznaczeniu jazdy znikają z pg");
   await strona().evaluate(() => S.db.set("pg_jazdy", "J_9999", { data: "2027-02-01", od: 1, do: 2, zajete: true }));
   await zakladka("ustawienia");
   await klik('[data-act="pgOdswiez"]');
@@ -92,7 +92,7 @@ await przypadek("P-045: podział rejestrów (Kowalik vs pozostali), checkbox w N
 
 await przypadek("P-045: strona podglad/ – tydzień, zajęte, szczegóły, kursanci, rejestr (zaślepka tylko pg_*)", async () => {
   await start({ dane: dane(), data: "2026-12-18T10:00", ekran: "tablet" });
-  const s = await czekajPg((s) => { assert.equal(Object.keys(s.pg_jazdy || {}).length, 7); return s; });
+  const s = await czekajPg((s) => { assert.equal(Object.keys(s.pg_jazdy || {}).length, 6); return s; });
   const P = strona();
   const pg = JSON.stringify({ pg_jazdy: s.pg_jazdy, pg_kursanci: s.pg_kursanci });
   await P.route("**/podglad/fb-podglad.js*", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: `
@@ -108,7 +108,7 @@ await przypadek("P-045: strona podglad/ – tydzień, zajęte, szczegóły, kurs
   await klik('.tyb[data-act="pj"][data-id="J_0101"]');
   t = await tekst(".pgdet"); assert.ok(t.includes("parkowanie") && t.includes("odbyta"));
   await klik('[data-act="tydNav"][data-n="7"]'); await klik('[data-act="tydNav"][data-n="7"]'); await klik('[data-act="tydNav"][data-n="7"]');
-  t = await tekst(".tyd"); assert.ok(t.includes("zajęte"), "brak bloku zajęte w tygodniu 4.01");
+  t = await tekst(".tyd"); assert.ok(!t.includes("zajęte"), "zajęte nie mogą być widoczne");
   assert.equal(await P.locator(".tyb.zaj[data-act]").count(), 0);
   await klik('[data-act="tab"][data-v="kursanci"]');
   await klik('[data-act="pk"][data-id="ID_002"]');

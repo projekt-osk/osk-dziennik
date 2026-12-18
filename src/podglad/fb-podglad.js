@@ -4,7 +4,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, getDocs, query, limit, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const K = window.OSK_KONFIG;
 const app = initializeApp(K.firebase, "podglad");
@@ -31,6 +31,23 @@ window.pgFb = {
   listen: (c, ok, fail) => {
     if (!DOZWOLONE.includes(c)) throw new Error("niedozwolona kolekcja");
     return onSnapshot(collection(db, c), (s) => ok(s.docs.map((d) => ({ id: d.id, ...dec(d.data()) }))), fail);
+  },
+  // P-045 test: sprawdzenie reguł z konta przełożonej – tylko w środowisku test. true = zablokowane (dobrze).
+  testBlokad: async () => {
+    if (K.srodowisko !== "test") return [];
+    const wyn = [];
+    const blok = (e) => String(e && e.code || "").includes("permission-denied");
+    for (const c of ["jazdy", "kursanci", "koszty", "ustawienia"]) {
+      try { await getDocs(query(collection(db, c), limit(1))); wyn.push(["odczyt " + c, false]); }
+      catch (e) { wyn.push(["odczyt " + c, blok(e)]); }
+    }
+    for (const c of ["pg_jazdy", "jazdy"]) {
+      try { await setDoc(doc(db, c, "_proba_zapisu"), { proba: true }); wyn.push(["zapis " + c, false]); }
+      catch (e) { wyn.push(["zapis " + c, blok(e)]); }
+    }
+    try { await getDocs(query(collection(db, "pg_jazdy"), limit(1))); wyn.push(["odczyt pg_jazdy (ma działać)", true]); }
+    catch (e) { wyn.push(["odczyt pg_jazdy (ma działać)", false]); }
+    return wyn;
   }
 };
 (async () => {

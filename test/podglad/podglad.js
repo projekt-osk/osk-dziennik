@@ -110,6 +110,7 @@ function render(){const top=document.getElementById("topbar"),v=document.getElem
   else if(S.view==="rejestr")h+=pgRejHtml();
   else if(k)h+=pgKartaHtml(k);
   else h+=pgKursanciHtml();
+  if(window.pgFb&&window.pgFb.srodowisko==="test")h+=`<section class="card noprint" style="margin-top:16px"><h3>Test reguł (tylko wersja testowa)</h3><button class="btn" data-act="testBlokad">Sprawdź blokady</button>${S.tb?`<ul class="small">${S.tb.map(([n,ok])=>`<li>${ok?"✔":"✘ BŁĄD"} – ${esc(n)}</li>`).join("")}</ul><p class="small"><b>${S.tb.every(x=>x[1])?"Wszystko OK – reguły działają.":"Coś nie tak – zgłoś Pawłowi."}</b></p>`:""}</section>`;
   v.innerHTML=h}
 
 const PA={
@@ -121,7 +122,8 @@ const PA={
   tydPdf(){const mon=S.week;pdfZapisz(()=>pgTydCanvas(mon),`karta-tygodnia-osk-kowalik-${mon}.pdf`,"pr-tyd",true)},
   rejNav(el){const[y,m]=rejMies(true).split("-").map(Number),d=new Date(y,m-1+(+el.dataset.n),1);S.rejKM=d.getFullYear()+"-"+pad(d.getMonth()+1);render()},
   rejPdf(){const ym=rejMies(true),R=rejDane(ym,true);pdfZapisz(()=>rejCanvas(R),`rejestr-godzin-osk-kowalik-${ym}.pdf`,"pr-rej",false)},
-  wyloguj(){window.pgFb&&window.pgFb.logout()}
+  wyloguj(){window.pgFb&&window.pgFb.logout()},
+  async testBlokad(){S.tb=null;render();S.tb=await window.pgFb.testBlokad();render()}
 };
 let lastTap=0;
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const f=PA[el.dataset.act];if(!f)return;e.preventDefault();

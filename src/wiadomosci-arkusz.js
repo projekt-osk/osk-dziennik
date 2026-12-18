@@ -88,7 +88,7 @@ function kopiujTekst(t,taId,ok){
 
 /* ---------------------------------------------------------- arkusz jazdy */
 function rodzajOpts(d){const k=S.K[d.kursant],ok=rodzajeDla(k);if(k&&!ok.includes(d.rodzaj))d.rodzaj=defRodzaj(d.kursant);return ok.map(r=>`<option${r===d.rodzaj?" selected":""}>${r}</option>`).join("")}
-function defRodzaj(id){const k=S.K[id];return !k?"kurs":k.kategoria==="OL"?"OL":k.status==="ukonczony"?"dodatkowa":"kurs"}
+function defRodzaj(id){const k=S.K[id];return !k?"kurs":k.kategoria==="OL"?"OL":k.kategoria==="OK"?"OK":k.status==="ukonczony"?"dodatkowa":"kurs"}
 function newDraft(o){
   const d=o.data||(S.view==="grafik"&&S.week&&today()<S.week?S.week:today());
   const day=Object.values(S.J).filter(j=>j.data===d&&j.status!=="odwołana").sort((a,b)=>a.od-b.od);
@@ -112,7 +112,7 @@ function drawSheet(){
     if(orig.status!=="odwołana")h+=`<button class="btn badb" data-act="cancelJ">Odwołaj…</button>`;
     h+=`</div>`}
   h+=`<div class="grid2">
-   <label class="field full"><span class="lbl">Kursant</span><select id="d-k" data-sh="kursant"><option value="">— wybierz —</option>${grp("W trakcie kursu",k=>k.status==="w_trakcie")}${grp("Ukończony kurs",k=>k.status==="ukonczony")}${grp("OL",k=>k.status==="OL")}</select></label>
+   <label class="field full"><span class="lbl">Kursant</span><select id="d-k" data-sh="kursant"><option value="">— wybierz —</option>${grp("W trakcie kursu",k=>k.status==="w_trakcie")}${grp("Ukończony kurs",k=>k.status==="ukonczony")}${grp("OL",k=>k.status==="OL")}${grp("OK",k=>k.status==="OK")}</select></label>
    <label class="field"><span class="lbl">Data</span><input type="date" id="d-d" value="${d.data}" data-sh="data"></label>
    <label class="field"><span class="lbl">Początek</span><select id="d-od" data-sh="od">${tOpts(d.od,300,1380)}</select></label>
    <div class="field"><span class="lbl">Czas</span><div class="durs" role="group">${[1,2,3].map(n=>`<button type="button" data-act="dur" data-n="${n}" aria-pressed="${d.h===n}">${n} h</button>`).join("")}</div></div>
@@ -159,6 +159,15 @@ function commitDraft(statusOverride){
   if(saveJ(out,orig?.kursant)){toast("Jazda zapisana");closeSheet()}}
 
 /* ---------------------------------------------------------- ustawienia */
+/* P-044: losowanie zadania nr 1 (egzamin wewnętrzny, plac) – 1 z gr. 1 + 1 z gr. 2; stan tylko w S (S.losOpen, S.los), bez zapisu */
+const LOS_G1=["Poziom oleju w silniku","Poziom płynu chłodzącego","Poziom płynu hamulcowego","Płyn w zbiorniku spryskiwaczy","Sygnał dźwiękowy"];
+const LOS_G2=["Światła pozycyjne","Światła mijania","Światła drogowe","Światła STOP","Światła cofania","Kierunkowskazy","Światła awaryjne","Tylne światło przeciwmgłowe"];
+const losuj=a=>a[Math.floor(Math.random()*a.length)];
+function losHtml(){const open=!!S.losOpen;
+  let h=`<section class="card"><button class="tydh" data-act="losToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Losowanie – zadanie nr 1</b><br><span class="small muted">egzamin wewnętrzny, plac</span></span></button>`;
+  if(!open)return h+`</section>`;
+  if(S.los)h+=`<div class="los-w" aria-live="polite"><div>${esc(S.los[0])}</div><div>${esc(S.los[1])}</div></div>`;
+  return h+`<button class="btn pri los-b" data-act="losuj">${S.los?"Losuj ponownie":"Losuj"}</button></section>`}
 /* P-033 pkt 5: „Gotówka wg miesięcy” (Więcej, zwinięta, pod rejestrem): jazdy odbyte, rodzaj dodatkowa, płatność gotówką */
 function gotHtml(){const m={};Object.values(S.J).filter(j=>j.rodzaj==="dodatkowa"&&j.status==="odbyta"&&j.platnosc==="gotowka").forEach(j=>{const y=j.data.slice(0,7);(m[y]=m[y]||[]).push(j)});
   const ms=Object.keys(m).sort().reverse(),open=!!S.gotOpen;
@@ -175,6 +184,7 @@ function ustawHtml(){
     h+=`<section class="card"><h3>Dni wolne i wyjątki instruktora</h3><div class="chips" style="margin:8px 0">${ex.map(e=>`<span class="chip">${DN[dow(e.data)]} ${fdy(e.data)} · ${e.okna&&e.okna.length?e.okna.map(wtxt).join(", "):"wolne"}${e.powod?" · "+esc(e.powod):""}<button data-act="rmEx" data-ctx="i" data-i="${I.wyjatki.indexOf(e)}" aria-label="Usuń">✕</button></span>`).join("")||`<span class="muted small">brak</span>`}</div>${exForm("i")}</section>`}
   // P-027: sekcja „Dane aplikacji” (licznik + wczytywanie importu) usunięta – zasada „nigdy nie wczytywać importu”
   h+=`<section class="card"><h3>Jazdy dodatkowe – stawka</h3><label class="field"><span class="lbl">Stawka za godzinę (zł)</span><input type="text" inputmode="decimal" id="stawka" value="${I&&+I.stawka>0?esc(String(I.stawka).replace(".",",")):""}" data-defer data-ch="stawka" autocomplete="off" style="max-width:160px"></label><p class="small muted">Podpowiada kwotę przy płatności gotówką w oknie jazdy dodatkowej (godziny × stawka). Puste pole = bez podpowiedzi.</p></section>`;
+  h+=losHtml();
   h+=`<section class="card"><h3>Wolne terminy</h3><p class="small muted">Wolne okna w tygodniu lub miesiącu – tekst do skopiowania dla innego instruktora (bez danych kursantów).</p><button class="btn" data-act="wolne">Wolne terminy ›</button>`;
   h+=`</section>`+kopiaHtml()+kontoHtml();
   if(typeof przykladHtml==="function")h+=przykladHtml();

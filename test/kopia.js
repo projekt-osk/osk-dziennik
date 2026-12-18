@@ -76,7 +76,7 @@ function kopiaArkusze(kol){
   A.push(["Koszty",["ID","Data","Rodzaj","Kwota (zł)","Notatka"],
     Object.values(kol.koszty).sort((a,b)=>String(a.data).localeCompare(String(b.data))||a.id.localeCompare(b.id)).map(o=>[o.id,kopiaRz(o.data),kopiaRz(o.rodzaj),o.kwota==null?"":+o.kwota,kopiaRz(o.notatka)]),[16,12,16,10,40]]);
   const U=[["Stawka za godzinę jazdy dodatkowej (zł)",inst.stawka==null?"":+inst.stawka],["Wyjątkowo do (godzina)",inst.wyjatkowo_do?t2s(inst.wyjatkowo_do):""],
-    ["Następne ID kursanta",kopiaRz(meta.nastepne_id&&meta.nastepne_id.ID)],["Następne ID OL",kopiaRz(meta.nastepne_id&&meta.nastepne_id.OL)],["Następny numer jazdy",kopiaRz(meta.nastepne_id&&meta.nastepne_id.jazda)],
+    ["Następne ID kursanta",kopiaRz(meta.nastepne_id&&meta.nastepne_id.ID)],["Następne ID OL",kopiaRz(meta.nastepne_id&&meta.nastepne_id.OL)],["Następne ID OK",kopiaRz(meta.nastepne_id&&meta.nastepne_id.OK)],["Następny numer jazdy",kopiaRz(meta.nastepne_id&&meta.nastepne_id.jazda)],
     ["Ostatnia kopia (przed tą)",kopiaRz(meta.ostatnia_kopia)],["Wersja aplikacji (BUILD)",typeof BUILD==="string"?BUILD:""]];
   (inst.okresy||[]).forEach((p,i)=>{U.push(["Okres pracy "+(i+1),(p.od?"od "+p.od:"")+(p.do?" do "+p.do:"")]);U.push(["  dyspozycyjność",kopiaTydzien(p.tydzien)])});
   (inst.wyjatki||[]).slice().sort((a,b)=>a.data.localeCompare(b.data)).forEach(e=>U.push(["Wyjątek "+e.data,((e.okna||[]).length?e.okna.map(wtxt).join(", "):"wolne")+(e.powod?" · "+e.powod:"")]));

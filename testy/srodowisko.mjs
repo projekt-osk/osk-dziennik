@@ -146,12 +146,12 @@ export const tekst = (sel) => P.innerText(sel, { timeout: 8000 });
 export const stanSerwera = () => dec(JSON.parse(JSON.stringify(serwer)));
 
 /** Saldo kursanta liczone niezależnie od aplikacji, z dokumentów serwera:
- *  saldo_przed + jazdy_inni[].h + odbyte jazdy rodzaju „kurs” i „OL” (jak isKurs/przedH w src/jadro.js). */
+ *  saldo_przed + jazdy_inni[].h + odbyte jazdy rodzaju „kurs”, „OL” i „OK” (jak isKurs/przedH w src/jadro.js). */
 export function saldo(idKursanta) {
   const s = stanSerwera(), k = s.kursanci[idKursanta];
   if (!k) throw new Error("brak kursanta na serwerze: " + idKursanta);
   const inni = (k.jazdy_inni || []).reduce((a, x) => a + x.h, 0);
-  const odbyte = Object.values(s.jazdy).filter((j) => j.kursant === idKursanta && (j.rodzaj === "kurs" || j.rodzaj === "OL") && j.status === "odbyta")
+  const odbyte = Object.values(s.jazdy).filter((j) => j.kursant === idKursanta && (j.rodzaj === "kurs" || j.rodzaj === "OL" || j.rodzaj === "OK") && j.status === "odbyta")
     .reduce((a, j) => a + j.h, 0);
   return (k.saldo_przed || 0) + inni + odbyte;
 }

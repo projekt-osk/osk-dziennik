@@ -15,6 +15,7 @@ function tydDni(mon){const D=[...Array(7)].map((_,i)=>addD(mon,i)),sun=D[6];
   const vis=D.map((d,i)=>i<5||wj.some(j=>j.data===d));vis[5]=vis[5]||vis[6];
   let st=360,en=1200;wj.forEach(j=>{st=Math.min(st,Math.floor(j.od/60)*60);en=Math.max(en,Math.ceil(konJ(j)/60)*60)});en=Math.min(en,1440);
   return{D,sun,wj,vis,st,en}}
+const pgWaski=()=>window.matchMedia("(max-width:599px)").matches; // telefon w pionie: lista dni zamiast siatki
 function pgTydHtml(){const mon=S.week,T=tydDni(mon),TY=36,y=m=>((m-T.st)/60*TY).toFixed(1),HH=(T.en-T.st)/60*TY;
   const kow=T.wj.filter(j=>!j.zajete),zaj=T.wj.filter(j=>j.zajete);
   const dni=T.D.filter((d,i)=>T.vis[i]);
@@ -28,12 +29,15 @@ function pgTydHtml(){const mon=S.week,T=tydDni(mon),TY=36,y=m=>((m-T.st)/60*TY).
     g+=c+`</div>`});
   g+=`<div class="tyr0">Suma h</div>`+dni.map(d=>`<div class="tyr num">${sumH(T.wj.filter(j=>j.data===d).map(j=>({h:hJ(j)})))||""}</div>`).join("");
   g+=`</div></div>`;
+  if(pgWaski()){g=`<div class="pglist">`+dni.map(d=>{const L=T.wj.filter(j=>j.data===d&&!j.zajete).sort((a,b)=>a.od-b.od);
+      return `<div class="pgday${d===today()?" today":""}"><div class="pgday-h"><b>${DNI[dow(d)]} ${fd(d)}</b><span class="small muted num">${L.length?sumH(L.map(j=>({h:hJ(j)})))+" h":"brak jazd"}</span></div>`+
+        L.map(j=>`<button class="pgli${j.status==="odbyta"?" odb":""}${S.pj===j.id?" sel":""}" data-act="pj" data-id="${esc(j.id)}"><span class="num">${t2s(j.od)}–${t2s(konJ(j))}</span><b>${esc(j.etykieta||etyk(j.kursant))}</b><span class="small muted">${hJ(j)} h${j.status==="odbyta"?" ✓":""}</span></button>`).join("")+`</div>`}).join("")+`</div>`}
   let det="";const j=S.pj&&S.J[S.pj];
   if(j&&!j.zajete)det=`<div class="pgdet" role="region" aria-label="Szczegóły jazdy"><div class="sec-h"><h3>${esc(j.etykieta||etyk(j.kursant))}</h3><button class="btn ghost sm" data-act="pjClose">Zamknij</button></div>
-    <table class="mini"><tr><td>Data</td><td>${DNI[dow(j.data)]} ${fdy(j.data)}</td></tr><tr><td>Godziny</td><td class="num">${t2s(j.od)}–${t2s(konJ(j))} (${hJ(j)} h)</td></tr><tr><td>Rodzaj</td><td>${esc(j.rodzaj||"")}</td></tr><tr><td>Status</td><td>${pill(j.status)}</td></tr>${j.uwagi?`<tr><td>Uwagi</td><td>${esc(j.uwagi)}</td></tr>`:""}</table>
+    <table class="mini"><tr><td>Data</td><td>${DNI[dow(j.data)]} ${fdy(j.data)}</td></tr><tr><td>Godziny</td><td class="num">${t2s(j.od)}–${t2s(konJ(j))} (${hJ(j)} h)</td></tr><tr><td>Rodzaj</td><td>${esc(j.rodzaj||"")}</td></tr><tr><td>Status</td><td>${pill(j.status)}</td></tr></table>
     ${S.K[j.kursant]?`<button class="btn sm" style="margin-top:8px" data-act="pk" data-id="${esc(j.kursant)}">Karta kursanta ›</button>`:""}</div>`;
   return `<section class="card tyd"><div class="sec-h"><div><b>Tydzień ${fd(mon)} – ${fdy(T.sun)}</b><br><span class="small muted num">OSK Kowalik ${sumH(kow.map(j=>({h:hJ(j)})))} h (odbyte ${sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)})))} h)</span></div>
-    <div class="row noprint"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button><button class="btn sm" data-act="tydNav" data-n="0">Dziś</button><button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
+    <div class="row noprint"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button>${mon!==monday(today())?`<button class="btn sm" data-act="tydNav" data-n="0" aria-label="Wróć do bieżącego tygodnia">Bieżący</button>`:""}<button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
     ${g}${det}
     <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="tydPdf">Pobierz PDF</button></div>
     <p class="gridnote noprint">Dotknij jazdy, aby zobaczyć szczegóły.</p></section>`}
@@ -45,7 +49,7 @@ function pgTydCanvas(mon){const T=tydDni(mon),dni=T.D.filter((d,i)=>T.vis[i]);
   const fit=(t,w)=>{if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
   const M=60,LW=96,TW=W-2*M-LW,CW=TW/dni.length,kow=T.wj.filter(j=>!j.zajete);
   F(38,1);g.textAlign="left";g.fillText("Karta tygodnia "+fd(mon)+" – "+fdy(T.sun)+" · OSK Kowalik",M,56);
-  F(23);g.fillText(`OSK Kowalik ${sumH(kow.map(j=>({h:hJ(j)})))} h (odbyte ${sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)})))} h)  ·  szare – inne jazdy instruktora`,M,104);
+  F(23);g.fillText(`OSK Kowalik ${sumH(kow.map(j=>({h:hJ(j)})))} h (odbyte ${sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)})))} h)`,M,104);
   const SH=40,HR=38,y0=130,gy=y0+HR,gh=H-M-SH-gy,TH=gh/((T.en-T.st)/60),yy=m=>gy+(m-T.st)/60*TH,x0=M+LW;
   F(21,1);g.textAlign="center";dni.forEach((d,i)=>g.fillText(DN[dow(d)]+" "+fd(d),x0+(i+.5)*CW,y0+HR/2));
   g.lineWidth=1;g.strokeStyle="#BBB";g.beginPath();for(let m=T.st;m<=T.en;m+=60){g.moveTo(M+LW-6,yy(m));g.lineTo(x0+TW,yy(m))}g.stroke();
@@ -69,7 +73,7 @@ const KAT={staly:"kurs kat. B",OK:"OK",OL:"OL"};
 function pgKursanciHtml(){const L=Object.values(S.K).sort((a,b)=>String(a.etykieta).localeCompare(String(b.etykieta),"pl"));
   if(!L.length)return `<section class="card"><p class="small muted">Brak kursantów OSK Kowalik w podglądzie.</p></section>`;
   return `<section class="card"><div class="jl">${L.map(k=>{const G=k.godziny||{};return `<button class="krow pgk" data-act="pk" data-id="${esc(k.id)}"><b>${esc(k.etykieta)}</b><span class="small muted">${esc(KAT[k.kategoria]||k.kategoria||"")} · ${G.limit!=null?`${Math.min(30,G.saldo||0)} / 30 h`:`${G.saldo||0} h`}${(k.doPoprawy||[]).length?` · do poprawy: ${k.doPoprawy.length}`:""}</span></button>`}).join("")}</div></section>`}
-function jRowPg(j){return `<div class="jrow pgj"><span class="when">${fdl(j.data)} <span class="muted small">${t2s(j.od)}–${t2s(konJ(j))}</span></span><span class="what">${hJ(j)} h${j.rodzaj&&j.rodzaj!=="kurs"?` · ${esc(j.rodzaj)}`:""}</span><span>${pill(j.status)}</span>${j.uwagi?`<span class="sub">${esc(j.uwagi)}</span>`:""}</div>`}
+function jRowPg(j){return `<div class="jrow pgj"><span class="when">${fdl(j.data)} <span class="muted small">${t2s(j.od)}–${t2s(konJ(j))}</span></span><span class="what">${hJ(j)} h${j.rodzaj&&j.rodzaj!=="kurs"?` · ${esc(j.rodzaj)}`:""}</span><span>${pill(j.status)}</span></div>`}
 function pgKartaHtml(k){const G=k.godziny||{},js=Object.values(S.J).filter(j=>j.kursant===k.id).sort(cmpJ);
   const fut=js.filter(j=>j.status==="zaplanowana"),past=js.filter(j=>j.status==="odbyta").reverse();
   let h=`<section class="card">`;
@@ -133,6 +137,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="pglogin")return;e.preve
   window.pgFb.login(m,p).catch(er=>{const c=String(er&&er.code||"");S.pgErr=c.includes("invalid")||c.includes("wrong-password")||c.includes("user-not-found")?"Nieprawidłowy e-mail lub hasło.":c.includes("too-many")?"Zbyt wiele prób – spróbuj za kilka minut.":c.includes("network")?"Brak połączenia z internetem.":"Nie udało się zalogować ("+c+").";render()})});
 
 let un=[];
+let pgW0=null;addEventListener("resize",()=>{const w=pgWaski();if(w!==pgW0){pgW0=w;render()}});
 function start(){const fb=window.pgFb;
   fb.onUser(u=>{un.forEach(f=>{try{f()}catch(e){}});un=[];S.K={};S.J={};S.pgGot={j:false,k:false};S.pk=null;S.pj=null;S.view="tydzien";S.pgUser=u;S.pgErr=null;
     if(u){S.week=monday(today());const fail=e=>{S.pgErr=String(e&&e.code||"").includes("permission")?"To konto nie ma dostępu do podglądu. Skontaktuj się z instruktorem.":"Błąd połączenia z bazą ("+(e&&e.code||e)+"). Odśwież stronę.";render()};

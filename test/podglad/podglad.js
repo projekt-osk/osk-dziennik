@@ -36,7 +36,7 @@ function pgTydHtml(){const mon=S.week,T=tydDni(mon),TY=36,y=m=>((m-T.st)/60*TY).
     <div class="row noprint"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button><button class="btn sm" data-act="tydNav" data-n="0">Dziś</button><button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
     ${g}${det}
     <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="tydPdf">Pobierz PDF</button></div>
-    <p class="gridnote noprint">Dotknij jazdy, aby zobaczyć szczegóły. Szare „zajęte” – inne jazdy instruktora (od ${fdy(PG_OD)}).</p></section>`}
+    <p class="gridnote noprint">Dotknij jazdy, aby zobaczyć szczegóły.</p></section>`}
 // PDF A4 poziomo (jak karta tygodnia instruktora, bez kosztów i gotówki)
 function pgTydCanvas(mon){const T=tydDni(mon),dni=T.D.filter((d,i)=>T.vis[i]);
   const W=1754,H=1240,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");

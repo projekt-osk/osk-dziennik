@@ -188,7 +188,7 @@ function ustawHtml(){
   h+=losHtml();
   h+=`<section class="card"><h3>Wolne terminy</h3><p class="small muted">Wolne okna w tygodniu lub miesiącu – tekst do skopiowania dla innego instruktora (bez danych kursantów).</p><button class="btn" data-act="wolne">Wolne terminy ›</button>`;
   h+=`</section>`;
-  h+=`<section class="card"><h3>Podgląd przełożonej</h3><p class="small muted">Przełożona (OSK Kowalik) widzi tylko kopię: jazdy i karty kursantów z zaznaczonym „OSK Kowalik”, pozostałe jazdy od ${fdy(PG_OD)} jako „zajęte”. Aktualizuje się sama przy każdej zmianie; przycisk odświeża całość (pierwsze zasilenie, naprawa).</p><button class="btn" data-act="pgOdswiez">Odśwież podgląd przełożonej</button></section>`;  // P-045
+  h+=`<section class="card"><h3>Podgląd przełożonej</h3><p class="small muted">Przełożona (OSK Kowalik) widzi tylko kopię: jazdy i karty kursantów z zaznaczonym „OSK Kowalik”. Aktualizuje się sama przy każdej zmianie; przycisk odświeża całość (pierwsze zasilenie, naprawa).</p><button class="btn" data-act="pgOdswiez">Odśwież podgląd przełożonej</button></section>`;  // P-045
   h+=kopiaHtml()+kontoHtml();
   if(typeof przykladHtml==="function")h+=przykladHtml();
   h+=`<section class="card"><h3>Wersja aplikacji</h3><p class="small muted">Numer wersji: <b class="num">${BUILD}</b> – podawaj go przy zgłaszaniu błędów.</p>`;

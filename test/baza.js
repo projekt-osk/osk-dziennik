@@ -43,7 +43,7 @@ function pgKursant(k){const id=k.id,js=jOf(id).filter(isKurs);
     wyjatki:(k.wyjatki||[]).map(e=>({od:e.od,do:e.do,okna:e.okna||[]}))}}
 function pgJazda(j){const doM=j.do!=null?+j.do:+j.od+j.h*60;
   if(isKow(j.kursant))return{data:j.data,od:+j.od,do:doM,h:+j.h,status:j.status,rodzaj:j.rodzaj||"",uwagi:j.uwagi||"",kursant:j.kursant,etykieta:lab(j.kursant)};
-  if(j.data>=PG_OD)return{data:j.data,od:+j.od,do:doM,zajete:true};  // inni kursanci: tylko „zajęte”, bez danych
+  // inni kursanci: u przełożonej niewidoczni (decyzja 18.12 – bez „zajęte”)
   return null}
 function pgZbuduj(){const pj={},pk={};
   Object.values(S.J).forEach(j=>{if(!PG_ST.includes(j.status))return;const d=pgJazda(j);if(d)pj[j.id]=d});

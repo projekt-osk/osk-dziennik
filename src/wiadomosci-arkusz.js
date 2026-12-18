@@ -90,7 +90,7 @@ function kopiujTekst(t,taId,ok){
 function rodzajOpts(d){const k=S.K[d.kursant],ok=rodzajeDla(k);if(k&&!ok.includes(d.rodzaj))d.rodzaj=defRodzaj(d.kursant);return ok.map(r=>`<option${r===d.rodzaj?" selected":""}>${r}</option>`).join("")}
 function defRodzaj(id){const k=S.K[id];return !k?"kurs":k.kategoria==="OL"?"OL":k.kategoria==="OK"?"OK":k.status==="ukonczony"?"dodatkowa":"kurs"}
 function newDraft(o){
-  const d=o.data||(S.view==="grafik"&&S.week&&today()<S.week?S.week:today());
+  const d=o.data||(S.view==="grafik"&&S.day?S.day:S.view==="grafik"&&S.week&&today()<S.week?S.week:today()); // P-044d: w Grafiku data z wybranego dnia
   const day=Object.values(S.J).filter(j=>j.data===d&&j.status!=="odwołana").sort((a,b)=>a.od-b.od);
   const iw=instWin(d);let od=day.length?day[day.length-1].od+day[day.length-1].h*60:(iw[0]?.[0]??600);
   if(od>1380)od=1380;

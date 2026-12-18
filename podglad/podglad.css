@@ -1,0 +1,22 @@
+/* podglad.css – P-045: strona przełożonej (dodatki do ../style.css) */
+body.pg main.wrap{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.pgnav{margin-top:2px}
+.pgnav button{min-height:40px}
+.pgcol{background-color:var(--surface)}
+.tyb.zaj{background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:default}
+.tyb.zaj b{font-weight:400;color:var(--muted)}
+.tyb.odb{box-shadow:inset 3px 0 0 var(--ok)}
+.tyb.sel{outline:2.5px solid var(--accent);outline-offset:-1px}
+.pgdet{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.pgdet .mini td:first-child{width:90px;color:var(--muted)}
+.bar span.c{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.pgk{grid-template-columns:1fr;min-height:48px}
+.pgj{cursor:default}
+.pglist{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.pgday{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}
+.pgday.today{box-shadow:inset 3px 0 0 var(--accent)}
+.pgday-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.pgli{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 8px;margin-top:4px;border:0;border-radius:8px;background:var(--sunk);color:var(--fg);text-align:left;font:inherit}
+.pgli.odb{box-shadow:inset 3px 0 0 var(--ok)}
+.pgli.sel{outline:2.5px solid var(--accent);outline-offset:-1px}
+@media(min-width:900px){body.pg .wrap{max-width:1180px}}

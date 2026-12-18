@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.12.18-2"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.18-10"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
@@ -10,6 +10,9 @@ const STATUSY_J=["propozycja",CZEKA,"zaplanowana","odbyta","odwołana"];
 const otwSt=s=>s==="zaplanowana"||s==="propozycja"||s===CZEKA;  // jazda jeszcze nie zamknięta
 const RODZAJE=["kurs","dodatkowa","OL","OK"];
 const ST_K={w_trakcie:"W trakcie kursu",ukonczony:"Ukończony kurs",OL:"OL – dorywczy",OK:"OK – inna szkoła"};
+// P-045: podgląd przełożonej (OSK Kowalik) – pole kursanta osk_kowalik:true; pozostali widoczni u przełożonej tylko jako „zajęte” od PG_OD
+const PG_OD="2027-01-01";
+const KOWALIK={firma:"Ośrodek Szkolenia Kierowców „Kowalik” Spółka Jawna",adres:"ul. 3 Maja 62, 43-450 Ustroń"};
 const GRP={1:"--g1",2:"--g2",3:"--g3",4:"--g4",5:"--g5",6:"--g6",7:"--g7"};
 
 /* ============================================================ stan */
@@ -50,6 +53,7 @@ function tOpts(sel,from,to,end){let h="";for(let m=from;m<=to;m+=15)h+=`<option 
 const kList=()=>Object.values(S.K).sort((a,b)=>a.id.localeCompare(b.id));
 const nm=k=>(k.imie?k.imie+" ":"")+k.litery;
 const lab=id=>{const k=S.K[id];return k?(k.imie?nm(k):id+" "+k.litery):(id||"?")};
+const isKow=id=>!!(S.K[id]&&S.K[id].osk_kowalik); // P-045: kursant OSK Kowalik
 const jOf=id=>Object.values(S.J).filter(j=>j.kursant===id).sort(cmpJ);
 const isKurs=j=>j.rodzaj==="kurs"||j.rodzaj==="OL"||j.rodzaj==="OK"; // godziny do kursu/salda: kurs + jazdy u instruktora jako OL (po przejściu OL → stały też się liczą)
 const pl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return n+" "+(n===1?a:(m10>=2&&m10<=4&&!(m100>=12&&m100<=14))?b:c)};

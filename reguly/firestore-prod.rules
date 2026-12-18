@@ -1,11 +1,22 @@
-// Reguły Firestore – projekt osk-dziennik (prod). Dostęp tylko dla konta instruktora (po uid).
+// Reguły Firestore – projekt osk-dziennik (prod). Instruktor – pełny dostęp; przełożona (P-045) – tylko odczyt pg_jazdy i pg_kursanci (po uid).
 // Konsola Firebase → projekt osk-dziennik → Firestore Database → Reguły (Rules): zastąp całość tym tekstem,
 // uid instruktora wpisany 25.11; kliknij Opublikuj (Publish).
+// P-045: w miejsce WPISZ_UID_PRZELOZONEJ wklej UID konta przełożonej (Authentication → Users). Prod – dopiero przy wydaniu prod.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function instruktor() { return request.auth != null && request.auth.uid == "qFO1UKrt41Qi6jxISIz0RAbewV43"; }
+    function przelozona() { return request.auth != null && request.auth.uid == "WPISZ_UID_PRZELOZONEJ"; }
+    // Instruktor: pełny dostęp do wszystkiego (jak dotąd).
     match /{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == "qFO1UKrt41Qi6jxISIz0RAbewV43";
+      allow read, write: if instruktor();
+    }
+    // Przełożona: TYLKO odczyt okrojonej kopii (pg_jazdy, pg_kursanci). Żadnego zapisu, żadnej innej kolekcji.
+    match /pg_jazdy/{id} {
+      allow read: if przelozona();
+    }
+    match /pg_kursanci/{id} {
+      allow read: if przelozona();
     }
   }
 }

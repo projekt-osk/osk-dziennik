@@ -58,6 +58,13 @@ for (const [nazwa, e] of Object.entries(ENV)) {
   const cache = ["./", "./index.html", "./konfig.js", "./manifest.webmanifest", ...pliki.map((f) => "./" + f)];
   writeFileSync(join(e.out, "sw.js"), sub(readFileSync(join(SRC, "sw.js"), "utf8"))
     .replace("[/*PLIKI*/]", JSON.stringify(cache)).replace("{{XLSX}}", XLSX_URL).replace("{{POMIN}}", e.pomin));
+  // P-045: strona przełożonej podglad/ (prod → podglad/, test → test/podglad/); korzysta z ../konfig.js, ../jadro.js, ../tydzien-pdf.js, ../style.css
+  const PG = join(e.out, "podglad");
+  mkdirSync(PG, { recursive: true });
+  for (const f of ["podglad.js", "fb-podglad.js", "podglad.css"]) copyFileSync(join(SRC, "podglad", f), join(PG, f));
+  writeFileSync(join(PG, "index.html"), readFileSync(join(SRC, "podglad", "index.html"), "utf8").replaceAll("{{BUILD}}", BUILD)
+    .replaceAll("{{TYTUL}}", test ? "Podgląd OSK Kowalik – WERSJA TESTOWA" : "Podgląd – OSK Kowalik").replace("{{TEST_BAR}}", test ? TEST_BAR : ""));
+  if (/\{\{[A-Z_]+\}\}/.test(readFileSync(join(PG, "index.html"), "utf8"))) throw new Error(nazwa + ": podglad – nie podmieniono znacznika");
   const left = readFileSync(join(e.out, "index.html"), "utf8").match(/\{\{[A-Z_]+\}\}/);
   if (left) throw new Error(nazwa + ": nie podmieniono " + left[0]);
   console.log(`${nazwa}: ${e.out.replace(ROOT, ".") || "."} – BUILD ${BUILD}, plików: ${pliki.length + 4}`);

@@ -42,19 +42,25 @@ function kosztForm(){const e=S.kosztEd;
 /* ---------------------------------------------------------- P-026: rejestr godzin miesiąca (Więcej) */
 const DNK=["Pn","Wt","Śr","Cz","Pt","So","N"]; // skróty dni w rejestrze godzin i karcie PDF (wzór papierowy)
 const MIES=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
-function rejDane(ym){const[y,m]=ym.split("-").map(Number),n=new Date(y,m,0).getDate(),t=today(),dni=[];let suma=0;
+// P-045: kow=true → tylko jazdy kursantów OSK Kowalik (rejestr przełożonej, nagłówek ze zleceniodawcą); kow=false → bez nich (rejestr w Więcej)
+function rejDane(ym,kow){const[y,m]=ym.split("-").map(Number),n=new Date(y,m,0).getDate(),t=today(),dni=[];let suma=0;kow=!!kow;
+  const JJ=Object.values(S.J).filter(j=>j.status==="odbyta"&&isKow(j.kursant)===kow);
   for(let i=1;i<=n;i++){const d=ym+"-"+pad(i);let h=0;
-    if(d<=t)h=sumH(Object.values(S.J).filter(j=>j.data===d&&j.status==="odbyta"));  // tylko jazdy odbyte; przyszłe dni puste
+    if(d<=t)h=sumH(JJ.filter(j=>j.data===d));  // tylko jazdy odbyte; przyszłe dni puste
     suma+=h;dni.push({d,h})}
-  return{y,m,dni,suma,tyt:"Rejestr godzin realizacji zlecenia – "+MIES[m-1]+" "+y}}
-function rejHtml(){const ym=S.rejM||today().slice(0,7),R=rejDane(ym),open=!!S.rejOpen;
-  let h=`<section class="card rejcard"><button class="tydh noprint" data-act="rejToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Rejestr godzin</b><br><span class="small muted">${MIES[R.m-1]} ${R.y} · liczba godzin ${R.suma}</span></span></button>`;
+  return{y,m,dni,suma,kow,firma:kow?KOWALIK.firma:"",adres:kow?KOWALIK.adres:"",tyt:"Rejestr godzin realizacji zlecenia – "+MIES[m-1]+" "+y}}
+// karta rejestru (HTML) – wspólna dla obu rejestrów i strony przełożonej
+function rejKartaHtml(R){const f=(l,v)=>`<div class="rejf"><span>${l}</span>${v?`<b class="rejv">${esc(v)}</b>`:"<i></i>"}</div>`;
+  return `<div class="rejk">${f("Nazwa firmy:",R.firma)}${f("Adres:",R.adres)}<h4>${R.tyt}</h4>${f("Imię i nazwisko zleceniobiorcy:","")}
+  <table class="rejt"><thead><tr><th colspan="2">Dzień</th><th>Liczba godzin realizacji zlecenia</th><th>Podpis zleceniobiorcy</th><th>Podpis zleceniodawcy</th></tr></thead><tbody>${R.dni.map(x=>`<tr${dow(x.d)>4?' class="we"':""}><td class="dn">${+x.d.slice(8)}</td><td class="dd">${DNK[dow(x.d)]}</td><td class="num">${x.h||""}</td><td></td><td></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Suma:</td><td class="num">${R.suma}</td><td></td><td></td></tr></tfoot></table></div>`}
+const rejMies=kow=>(kow?S.rejKM:S.rejM)||today().slice(0,7);
+function rejHtml(kow){kow=!!kow;const ym=rejMies(kow),R=rejDane(ym,kow),open=kow?!!S.rejKOpen:!!S.rejOpen,dk=kow?' data-kow="1"':"";
+  let h=`<section class="card rejcard${kow?" rejkow":""}"><button class="tydh noprint" data-act="rejToggle"${dk} aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} ${kow?"Rejestr godzin – OSK Kowalik":"Rejestr godzin"}</b><br><span class="small muted">${MIES[R.m-1]} ${R.y} · liczba godzin ${R.suma}</span></span></button>`;
   if(!open)return h+`</section>`;
-  return h+`<div class="sec-h noprint" style="margin-top:10px"><span></span><div class="row"><button class="btn sm" data-act="rejNav" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><b class="num">${MIES[R.m-1]} ${R.y}</b><button class="btn sm" data-act="rejNav" data-n="1" aria-label="Następny miesiąc">›</button></div></div>
-  <p class="small muted noprint">Liczą się tylko jazdy odbyte (bez odwołanych, propozycji i „czeka na kursanta”). Korekta – popraw jazdę w grafiku.</p>
-  <div class="rejk"><div class="rejf"><span>Nazwa firmy:</span><i></i></div><div class="rejf"><span>Adres:</span><i></i></div><h4>${R.tyt}</h4><div class="rejf"><span>Imię i nazwisko zleceniobiorcy:</span><i></i></div>
-  <table class="rejt"><thead><tr><th colspan="2">Dzień</th><th>Liczba godzin realizacji zlecenia</th><th>Podpis zleceniobiorcy</th><th>Podpis zleceniodawcy</th></tr></thead><tbody>${R.dni.map(x=>`<tr${dow(x.d)>4?' class="we"':""}><td class="dn">${+x.d.slice(8)}</td><td class="dd">${DNK[dow(x.d)]}</td><td class="num">${x.h||""}</td><td></td><td></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Suma:</td><td class="num">${R.suma}</td><td></td><td></td></tr></tfoot></table></div>
-  <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="rejPdf">Pobierz PDF</button></div></section>`}
+  return h+`<div class="sec-h noprint" style="margin-top:10px"><span></span><div class="row"><button class="btn sm" data-act="rejNav" data-n="-1"${dk} aria-label="Poprzedni miesiąc">‹</button><b class="num">${MIES[R.m-1]} ${R.y}</b><button class="btn sm" data-act="rejNav" data-n="1"${dk} aria-label="Następny miesiąc">›</button></div></div>
+  <p class="small muted noprint">Liczą się tylko jazdy odbyte (bez odwołanych, propozycji i „czeka na kursanta”)${kow?" kursantów OSK Kowalik (także dodatkowe)":"; bez kursantów OSK Kowalik (mają osobny rejestr niżej)"}. Korekta – popraw jazdę w grafiku.</p>
+  ${rejKartaHtml(R)}
+  <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="rejPdf"${dk}>Pobierz PDF</button></div></section>`}
 // PDF: karta rysowana na płótnie (polskie znaki z fontu systemowego), JPEG w jednostronicowym PDF A4.
 // Zapis: zwykłe pobranie pliku w przeglądarce (F-2026.11.25); gdy się nie uda – druk przeglądarki (Zapisz jako PDF).
 function pdfZJpg(jpg,w,h,pw,ph){pw=pw||595.28;ph=ph||841.89;const enc=new TextEncoder(),parts=[],offs=[];let len=0;
@@ -73,8 +79,8 @@ function rejCanvas(R){const W=1240,H=1754,c=document.createElement("canvas");c.w
   g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#000";g.strokeStyle="#000";g.textBaseline="middle";
   const F=(s,b)=>{g.font=(b?"700 ":"400 ")+s+'px "Atkinson Hyperlegible", Arial, sans-serif'};
   const M=100;let y=110;
-  const pole=t=>{F(26);g.textAlign="left";g.fillText(t,M,y);const w=g.measureText(t).width;g.lineWidth=1.5;g.beginPath();g.moveTo(M+w+12,y+14);g.lineTo(W-M,y+14);g.stroke();y+=62};
-  pole("Nazwa firmy:");pole("Adres:");y+=24;F(32,1);g.textAlign="center";g.fillText(R.tyt,W/2,y);y+=70;pole("Imię i nazwisko zleceniobiorcy:");y+=6;
+  const pole=(t,v)=>{F(26);g.textAlign="left";g.fillText(t,M,y);const w=g.measureText(t).width;if(v){F(26,1);g.fillText(v,M+w+12,y)}else{g.lineWidth=1.5;g.beginPath();g.moveTo(M+w+12,y+14);g.lineTo(W-M,y+14);g.stroke()}y+=62};
+  pole("Nazwa firmy:",R.firma);pole("Adres:",R.adres);y+=24;F(32,1);g.textAlign="center";g.fillText(R.tyt,W/2,y);y+=70;pole("Imię i nazwisko zleceniobiorcy:");y+=6;
   // kolumny: nr dnia | skrót dnia | liczba godzin realizacji zlecenia | podpisy; nagłówek „Dzień” nad dwiema pierwszymi
   const X=[M,M+85,M+170,M+470,M+755,W-M],n=R.dni.length,hh=60,rh=Math.min(44,Math.floor((H-70-y-hh)/(n+1)));
   const mid=i=>(X[i]+X[i+1])/2,y0=y;
@@ -101,7 +107,8 @@ async function pdfZapisz(mk,fname,cls,land){
     const c=mk(),url=c.toDataURL("image/jpeg",0.9),bin=atob(url.split(",")[1]),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
     pdf=land?pdfZJpg(jpg,c.width,c.height,841.89,595.28):pdfZJpg(jpg,c.width,c.height)}catch(e){druk();return}
   try{pobierzPlik(new Blob([pdf],{type:"application/pdf"}),fname);toast("PDF pobrany – plik jest w Pobranych")}catch(e){druk()}}
-async function rejPdf(){const ym=S.rejM||today().slice(0,7),R=rejDane(ym);return pdfZapisz(()=>rejCanvas(R),`rejestr-godzin-${ym}.pdf`,"pr-rej",false)}
+async function rejPdf(kow){const ym=rejMies(kow),R=rejDane(ym,kow);if(kow)document.body.classList.add("pr-kow");else document.body.classList.remove("pr-kow");
+  return pdfZapisz(()=>rejCanvas(R),`rejestr-godzin-${kow?"osk-kowalik-":""}${ym}.pdf`,"pr-rej",false)}
 // Karta tygodnia → PDF, A4 poziomo, 1754×1240 (150 dpi)
 function tydCanvas(mon){
   const sun=addD(mon,6),D=[...Array(7)].map((_,i)=>addD(mon,i));

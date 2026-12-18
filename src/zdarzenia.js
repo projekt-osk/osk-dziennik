@@ -7,7 +7,7 @@ const A={
   openK(el){S.kid=el.dataset.id;S.iiEd=null;S.iiArm=null;S.showSmsU=false;S.wczArm=false;S.wczVal=null;S.mj=null;S.showPast=false;S.showKset=false;S.showDost=false;S.view="karta";S.ktab=el.dataset.tab||"dane";S.tj=el.dataset.j||null;S.tq="";S.tf=null;if(S.ktab==="umiej")S.scrollSk=true;S.addWin=null;S.addEx=null;render();window.scrollTo(0,0)},
   back(){S.view="kursanci";render()},
   ktab(el){S.ktab=el.dataset.v;window.scrollTo(0,0);S.addWin=null;S.addEx=null;if(S.ktab==="umiej")S.scrollSk=true;render()},
-  newK(){S.newK={kat:"staly",lit:"",h:0};render();setTimeout(()=>document.getElementById("nk-im")?.focus(),0)},
+  newK(){S.newK={kat:"staly",lit:"",h:0,kow:true};render();setTimeout(()=>document.getElementById("nk-im")?.focus(),0)},
   cancelNewK(){S.newK=null;render()},
   saveNewK(){const d=S.newK,lit=(document.getElementById("nk-lit")?.value||"").trim(),hh=Math.max(0,Math.min(30,parseInt(document.getElementById("nk-h")?.value||"0",10)||0));
     const im=(document.getElementById("nk-im")?.value||"").trim();
@@ -16,6 +16,7 @@ const A={
     const pf=d.kat==="OL"?"OL":d.kat==="OK"?"OK":"ID",pre=pf+"_",n=nextNum(pre,pf);const id=pre+String(n).padStart(3,"0");
     const teoria={};(S.META?.slowniki?.teoria||[]).forEach(t=>teoria[t]=false);const miejsca={};(S.META?.slowniki?.miejsca||[]).forEach(m=>miejsca[m]=[]);
     const k={id,imie:im.charAt(0).toUpperCase()+im.slice(1),litery:lit.charAt(0).toUpperCase()+lit.slice(1).toLowerCase(),kategoria:d.kat,status:d.kat==="OL"?"OL":d.kat==="OK"?"OK":(hh>=30?"ukonczony":"w_trakcie"),aktywny:true,saldo_przed:hh,dodatkowe_przed:0,dostepnosc:null,wyjatki:[],preferencje:"",oznaczenia:{},miejsca,teoria,uwagi:""};
+    if(d.kow)k.osk_kowalik=true;  // P-045
     S.K[id]=k;S.newK=null;put("kursanci",id,k);bumpMeta(pf,n);toast(`Dodano ${id}`);S.kid=id;S.view="karta";S.ktab="dost";render()},
   togglePast(){S.showPast=!S.showPast;render()},
   toggleDost(){S.showDost=!S.showDost;render()},
@@ -96,9 +97,10 @@ const A={
     const id=e.id||"KO_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),o={id,data:e.data,rodzaj:e.rodzaj,kwota:Math.round(kw*100)/100,notatka:no};
     S.KO[id]=o;S.kosztEd=null;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();render();put("koszty",id,o);toast("Koszt zapisany")},
   kosztDel(){const e=S.kosztEd;if(!e||!e.id)return;if(!S.koDelArm){S.koDelArm=true;render();return}delete S.KO[e.id];rm("koszty",e.id);S.kosztEd=null;S.koDelArm=false;render();toast("Koszt usunięty")},
-  rejNav(el){const[y,m]=(S.rejM||today().slice(0,7)).split("-").map(Number),d=new Date(y,m-1+(+el.dataset.n),1);S.rejM=d.getFullYear()+"-"+pad(d.getMonth()+1);render()},
-  rejPdf(){rejPdf()},
-  rejToggle(){S.rejOpen=!S.rejOpen;render()},
+  rejNav(el){const kow=!!el.dataset.kow,[y,m]=rejMies(kow).split("-").map(Number),d=new Date(y,m-1+(+el.dataset.n),1),v=d.getFullYear()+"-"+pad(d.getMonth()+1);if(kow)S.rejKM=v;else S.rejM=v;render()},
+  rejPdf(el){rejPdf(!!el.dataset.kow)},
+  rejToggle(el){if(el.dataset.kow)S.rejKOpen=!S.rejKOpen;else S.rejOpen=!S.rejOpen;render()},
+  pgOdswiez(){const n=pgSync(true);if(n===false){toast("Poczekaj na połączenie z bazą i spróbuj ponownie.");return}toast(`Podgląd przełożonej odświeżony (zapisy: ${n}).`)},  // P-045
   tydPdf(){tydPdf()},
   pickDay(el){S.day=el.dataset.d;render()},
   quickDone(el){const j=S.J[el.dataset.id];if(!j)return;if(saveJ({...j,status:"odbyta"}))toast("Jazda odbyta – saldo zaktualizowane")},
@@ -159,7 +161,7 @@ function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
 const PV_OK=new Set(["tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
-const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","ex-typ"]);
+const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();
@@ -202,7 +204,9 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "tuwagi":{const j=S.J[S.tj];if(j&&el.value.trim()!==(j.uwagi||""))saveJ({...j,uwagi:el.value.trim()});break}
     case "g-od":S.genFrom=el.value;break;
     case "g-do":S.genTo=el.value;break;
-    case "nk-kat":{const d=S.newK;const g=i=>document.getElementById(i);if(g("nk-im"))d.im=g("nk-im").value;if(g("nk-lit"))d.lit=g("nk-lit").value;if(g("nk-h"))d.h=g("nk-h").value;d.kat=el.value;render();break}  // P-044: zapamiętaj wpisane pola przed render
+    case "nk-kat":{const d=S.newK;const g=i=>document.getElementById(i);if(g("nk-im"))d.im=g("nk-im").value;if(g("nk-lit"))d.lit=g("nk-lit").value;if(g("nk-h"))d.h=g("nk-h").value;d.kat=el.value;if(!d.kowRecz)d.kow=d.kat!=="OL";render();break}  // P-045: domyślne OSK Kowalik wg kategorii, o ile nie zmienione ręcznie
+    case "nk-kow":{const d=S.newK;if(d){d.kow=el.checked;d.kowRecz=true}break}
+    case "kow":if(k)saveK(k,c=>{if(el.checked)c.osk_kowalik=true;else delete c.osk_kowalik});break;  // P-045  // P-044: zapamiętaj wpisane pola przed render
     case "ex-typ":{S.addEx.typ=el.value;S.addEx.od=document.getElementById("ex-od").value;const dd=document.getElementById("ex-do");if(dd)S.addEx.do=dd.value;S.addEx.pow=document.getElementById("ex-pow").value;render();break}
   }});
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(S.pending)render()},0)});
@@ -213,7 +217,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.draft)closeSheet(
 // Nasłuch po błędzie (np. permission-denied przed wklejeniem reguł) wznawia się sam: co 20 s, po powrocie sieci,
 // po powrocie do karty, po zalogowaniu i przyciskiem „Spróbuj ponownie” – bez przeładowania strony.
 let dbUn=[],dbTimer=null,dbRetry=null;
-function dbStop(){S.pw={};dbUn.forEach(f=>{try{f()}catch(e){}});dbUn=[];clearTimeout(dbTimer);clearTimeout(dbRetry);dbRetry=null}
+function dbStop(){S.pw={};S.PG=null;clearTimeout(pgT);dbUn.forEach(f=>{try{f()}catch(e){}});dbUn=[];clearTimeout(dbTimer);clearTimeout(dbRetry);dbRetry=null}
 function dbBlad(e){clearTimeout(dbTimer);S.err=e?.code||"błąd";S.slow=false;render();
   if(S.user&&!dbRetry)dbRetry=setTimeout(()=>{dbRetry=null;if(S.user&&S.err)dbStart()},20000)}
 function dbStart(){
@@ -221,10 +225,13 @@ function dbStart(){
   dbTimer=setTimeout(()=>{S.slow=true;render()},10000);
   const ready=()=>{if(S.got.k&&S.got.j&&S.got.u){clearTimeout(dbTimer);S.slow=false}};
   const fail=e=>{dbStop();dbBlad(e)};
-  dbUn.push(db.listen("kursanci",s=>{pw("k",s);const m={};s.docs.forEach(d=>m[d.id]=d.data());S.K=m;if(!s.metadata.fromCache)S.got.k=true;ready();schedule();if(S.draft)updWarn()},fail));
-  dbUn.push(db.listen("jazdy",s=>{pw("j",s);const m={};s.docs.forEach(d=>m[d.id]=d.data());S.J=m;if(!s.metadata.fromCache)S.got.j=true;ready();schedule();if(S.draft)updWarn()},fail));
+  S.PG={pg_jazdy:null,pg_kursanci:null,k:false,j:false};  // P-045
+  dbUn.push(db.listen("kursanci",s=>{pw("k",s);const m={};s.docs.forEach(d=>m[d.id]=d.data());S.K=m;if(!s.metadata.fromCache)S.got.k=true;ready();schedule();if(S.draft)updWarn();if(S.PG)S.PG.k=true;pgPlan()},fail));
+  dbUn.push(db.listen("jazdy",s=>{pw("j",s);const m={};s.docs.forEach(d=>m[d.id]=d.data());S.J=m;if(!s.metadata.fromCache)S.got.j=true;ready();schedule();if(S.draft)updWarn();if(S.PG)S.PG.j=true;pgPlan()},fail));
   dbUn.push(db.listen("koszty",s=>{pw("ko",s);const m={};s.docs.forEach(d=>m[d.id]=d.data());S.KO=m;schedule()},()=>{}));  // P-025: osobny zbiór, błąd nie blokuje aplikacji
-  dbUn.push(db.listen("ustawienia",s=>{pw("u",s);S.INST=null;S.META=null;s.docs.forEach(d=>{if(d.id==="instruktor")S.INST=d.data();if(d.id==="meta")S.META=d.data()});if(!s.metadata.fromCache)S.got.u=true;ready();schedule()},fail))}
+  dbUn.push(db.listen("ustawienia",s=>{pw("u",s);S.INST=null;S.META=null;s.docs.forEach(d=>{if(d.id==="instruktor")S.INST=d.data();if(d.id==="meta")S.META=d.data()});if(!s.metadata.fromCache)S.got.u=true;ready();schedule()},fail));
+  // P-045: okrojona kopia dla przełożonej – stan z bazy, żeby zapisywać tylko różnice (pgSync w baza.js)
+  ["pg_jazdy","pg_kursanci"].forEach(c=>dbUn.push(db.listen(c,s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());if(!S.PG)return;S.PG[c]=m;pgPlan()},()=>{})))}
 /* ============================================================ pasek offline i auto-wysokość SMS */
 // Pasek u góry (w nagłówku, przesuwa treść): offline = brak sieci; „Synchronizuję…” = sieć wróciła, a zapisy z offline jeszcze nie dotarły do serwera.
 function pw(n,s){S.pw=S.pw||{};S.pw[n]=!!(s.metadata&&s.metadata.hasPendingWrites);netBar()}

@@ -413,3 +413,6 @@ body.los-on{overflow:hidden}
 .los-w{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh;text-align:center;font-size:clamp(40px,8vw,110px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .los-hr{flex:none;width:60%;border:0;border-top:4px solid var(--muted);margin:1vh 0}
 .los-b{flex:none;width:100%;min-height:25vh;min-height:25dvh;font-size:clamp(32px,6vw,72px);border-radius:20px}
+/* P-045: rejestr OSK Kowalik (dane zleceniodawcy), druk właściwego rejestru */
+.rejf b.rejv{flex:1;font-weight:700}
+@media print{body.pr-rej.pr-kow main.wrap>.rejcard:not(.rejkow),body.pr-rej:not(.pr-kow) main.wrap>.rejkow{display:none!important}}

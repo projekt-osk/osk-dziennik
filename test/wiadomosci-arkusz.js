@@ -178,7 +178,7 @@ function gotHtml(){const m={};Object.values(S.J).filter(j=>j.rodzaj==="dodatkowa
   return h+ms.map(y=>{const l=m[y].sort(cmpJ),o=!!(S.gotM&&S.gotM[y]),[yy,mm]=y.split("-");
     return `<button class="tydh" style="margin-top:6px;border-top:1px solid var(--line)" data-act="gotMon" data-m="${y}" aria-expanded="${o}"><span class="grow"><b>${o?"▾":"▸"} ${MIES[+mm-1]} ${yy}</b></span><b class="num">${zl(gotSuma(l))}</b></button>`+(o?`<table class="mini">${l.map(j=>`<tr><td class="num" style="width:56px">${fd(j.data)}</td><td>${esc(lab(j.kursant))}</td><td class="num r">${j.h} h</td><td class="num r">${zl(j.kwota||0)}</td></tr>`).join("")}</table>`:"")}).join("")+`</section>`}
 function ustawHtml(){
-  const I=S.INST;let h=rejHtml()+gotHtml();
+  const I=S.INST;let h=rejHtml()+rejHtml(true)+gotHtml();  // P-045: rejestr OSK Kowalik pod istniejącym
   if(I){I.okresy.forEach((p,pi)=>{if(p.do&&p.do<"2026-12-01")return;  // P-027: okres listopada ukryty (dane zostają – grafik i generator)
     h+=`<section class="card"><div class="sec-h"><h3>Dyspozycyjność instruktora · ${p.od?"od "+fdy(p.od):"do "+fdy(p.do)}</h3></div><p class="small muted">Jazdy 20:00–21:00 tylko wyjątkowo – gdy kursant inaczej nie ma w tygodniu żadnej jazdy.</p>${winEditor("i"+pi,p.tydzien)}</section>`});
     const ex=(I.wyjatki||[]).slice().sort((a,b)=>a.data.localeCompare(b.data));
@@ -187,7 +187,9 @@ function ustawHtml(){
   h+=`<section class="card"><h3>Jazdy dodatkowe – stawka</h3><label class="field"><span class="lbl">Stawka za godzinę (zł)</span><input type="text" inputmode="decimal" id="stawka" value="${I&&+I.stawka>0?esc(String(I.stawka).replace(".",",")):""}" data-defer data-ch="stawka" autocomplete="off" style="max-width:160px"></label><p class="small muted">Podpowiada kwotę przy płatności gotówką w oknie jazdy dodatkowej (godziny × stawka). Puste pole = bez podpowiedzi.</p></section>`;
   h+=losHtml();
   h+=`<section class="card"><h3>Wolne terminy</h3><p class="small muted">Wolne okna w tygodniu lub miesiącu – tekst do skopiowania dla innego instruktora (bez danych kursantów).</p><button class="btn" data-act="wolne">Wolne terminy ›</button>`;
-  h+=`</section>`+kopiaHtml()+kontoHtml();
+  h+=`</section>`;
+  h+=`<section class="card"><h3>Podgląd przełożonej</h3><p class="small muted">Przełożona (OSK Kowalik) widzi tylko kopię: jazdy i karty kursantów z zaznaczonym „OSK Kowalik”, pozostałe jazdy od ${fdy(PG_OD)} jako „zajęte”. Aktualizuje się sama przy każdej zmianie; przycisk odświeża całość (pierwsze zasilenie, naprawa).</p><button class="btn" data-act="pgOdswiez">Odśwież podgląd przełożonej</button></section>`;  // P-045
+  h+=kopiaHtml()+kontoHtml();
   if(typeof przykladHtml==="function")h+=przykladHtml();
   h+=`<section class="card"><h3>Wersja aplikacji</h3><p class="small muted">Numer wersji: <b class="num">${BUILD}</b> – podawaj go przy zgłaszaniu błędów.</p>`;
   h+=`</section>`;

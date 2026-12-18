@@ -71,3 +71,26 @@ await przypadek("P-044: losowanie zad. 1 – zwinięte, losuje 1+1, losuj ponown
   assert.ok(/światł|Kierunkowskazy/i.test(l[1]), l[1]);
   assert.equal((await tekst(".los-b")).trim(), "Losuj ponownie");
 });
+
+await przypadek("P-044b: losowanie – nakładka na cały ekran (telefon, tablet pion/poziom), Zamknij, focus „Imię”", async () => {
+  for (const ekran of ["telefon", "tablet", { width: 1280, height: 800 }]) {
+    await start({ data: "2026-12-18T10:00", ekran });
+    await zakladka("ustawienia");
+    await klik('[data-act="losToggle"]');
+    const vp = strona().viewportSize();
+    const r = await strona().evaluate(() => { const o = document.getElementById("los").getBoundingClientRect(), b = document.querySelector(".los-b").getBoundingClientRect(); return { w: o.width, h: o.height, bh: b.height, bw: b.width }; });
+    assert.equal(Math.round(r.w), vp.width); assert.equal(Math.round(r.h), vp.height);
+    assert.ok(r.bh >= vp.height * 0.24, "przycisk za niski " + r.bh); assert.ok(r.bw >= vp.width - 40);
+    await klik('[data-act="losuj"]');
+    const fs = await strona().evaluate(() => parseFloat(getComputedStyle(document.querySelector(".los-w")).fontSize));
+    assert.ok(fs >= 39, "czcionka " + fs);
+    assert.equal((await tekst(".los-b")).trim(), "Losuj ponownie");
+    await klik('[data-act="losClose"]');
+    assert.equal(await strona().evaluate(() => document.getElementById("los").hidden), true);
+  }
+  await start({ data: "2026-12-18T10:00", ekran: "telefon" });
+  await zakladka("kursanci");
+  await klik('[data-act="newK"]');
+  await strona().waitForTimeout(100);
+  assert.equal(await strona().evaluate(() => document.activeElement.id), "nk-im");
+});

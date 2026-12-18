@@ -406,7 +406,9 @@ body.wylogowany .bnav{display:none}
 .kcmp th,.kcmp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .kcmp th{font-size:13px;color:var(--muted);font-weight:700}
 .kcmp td:first-child{color:var(--muted)}
-/* P-044: losowanie zadania nr 1 */
-.los-b{width:100%;min-height:110px;font-size:36px;margin-top:12px;border-radius:16px}
-.los-w{margin-top:12px;padding:16px 12px;border-radius:16px;background:var(--sunk);text-align:center;font-size:30px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;gap:14px}
-@media(max-width:480px){.los-b{font-size:32px}.los-w{font-size:27px}}
+/* P-044b: losowanie zadania nr 1 – nakładka na cały ekran */
+body.los-on{overflow:hidden}
+#los{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.los-x{align-self:flex-end;min-height:44px;padding:0 18px;font-size:16px;flex:none}
+.los-w{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh;text-align:center;font-size:clamp(40px,8vw,110px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.los-b{flex:none;width:100%;min-height:25vh;min-height:25dvh;font-size:clamp(32px,6vw,72px);border-radius:20px}

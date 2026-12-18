@@ -24,6 +24,7 @@ function render(){
   if(twL!=null&&!S.scrollSk){const tw=v.querySelector(".tw");if(tw)tw.scrollLeft=twL}
   if(focusId){const el=document.getElementById(focusId);if(el){el.focus();if(selS!=null&&el.setSelectionRange)try{el.setSelectionRange(selS,selS)}catch(e){}}}
   if(typeof smsFit==="function")smsFit();
+  if(typeof losSync==="function")losSync();
   if(S.scrollSk){const tw=v.querySelector(".tw");if(tw){tw.scrollLeft=tw.scrollWidth;requestAnimationFrame(()=>tw.scrollLeft=tw.scrollWidth)}S.scrollSk=false}
   if(S.scrollGrid){S.scrollGrid=false;const n=v.querySelector(".grid .now");if(n)n.scrollIntoView({block:"center"})}
 }

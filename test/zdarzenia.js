@@ -7,7 +7,7 @@ const A={
   openK(el){S.kid=el.dataset.id;S.iiEd=null;S.iiArm=null;S.showSmsU=false;S.wczArm=false;S.wczVal=null;S.mj=null;S.showPast=false;S.showKset=false;S.showDost=false;S.view="karta";S.ktab=el.dataset.tab||"dane";S.tj=el.dataset.j||null;S.tq="";S.tf=null;if(S.ktab==="umiej")S.scrollSk=true;S.addWin=null;S.addEx=null;render();window.scrollTo(0,0)},
   back(){S.view="kursanci";render()},
   ktab(el){S.ktab=el.dataset.v;window.scrollTo(0,0);S.addWin=null;S.addEx=null;if(S.ktab==="umiej")S.scrollSk=true;render()},
-  newK(){S.newK={kat:"staly",lit:"",h:0};render();setTimeout(()=>document.getElementById("nk-lit")?.focus(),0)},
+  newK(){S.newK={kat:"staly",lit:"",h:0};render();setTimeout(()=>document.getElementById("nk-im")?.focus(),0)},
   cancelNewK(){S.newK=null;render()},
   saveNewK(){const d=S.newK,lit=(document.getElementById("nk-lit")?.value||"").trim(),hh=Math.max(0,Math.min(30,parseInt(document.getElementById("nk-h")?.value||"0",10)||0));
     const im=(document.getElementById("nk-im")?.value||"").trim();
@@ -38,8 +38,9 @@ const A={
   platnosc(el){const d=S.draft;if(!d||d.rodzaj!=="dodatkowa")return;d.platnosc=el.dataset.v;  // P-033 pkt 4
     if(d.platnosc==="gotowka"){if(d.kwota==null||d.kwota===""){const p=kwotaPodp(d);if(p!=null)d.kwota=p}}else{delete d.kwota;delete d.kwotaRecz}
     platSync();updWarn()},
-  losToggle(){S.losOpen=!S.losOpen;render()},
-  losuj(){S.los=[losuj(LOS_G1),losuj(LOS_G2)];render()},
+  losToggle(){S.losOpen=true;losSync()},
+  losClose(){S.losOpen=false;losSync()},
+  losuj(){S.los=[losuj(LOS_G1),losuj(LOS_G2)];losSync()},
   gotToggle(){S.gotOpen=!S.gotOpen;render()},
   gotMon(el){S.gotM=S.gotM||{};S.gotM[el.dataset.m]=!S.gotM[el.dataset.m];render()},
   dopiszPoprz(){const k=S.K[S.kid],v=Math.max(0,Math.min(30,parseInt(document.getElementById("kpoprz")?.value||"0",10)||0));
@@ -157,7 +158,7 @@ function winMut(ctx,fn){
 function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t[String(d)]||[]).slice();if(w[0]===0&&w[1]===1440)t[String(d)]=[w];else{l.push(w);l.sort((a,b)=>a[0]-b[0]);const m=[];for(const x of l){const p=m[m.length-1];if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else m.push([x[0],x[1]])}t[String(d)]=m}})}  // P-023 pkt 1
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
-const PV_OK=new Set(["tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
+const PV_OK=new Set(["tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
 const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};

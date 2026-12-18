@@ -163,11 +163,12 @@ function commitDraft(statusOverride){
 const LOS_G1=["Poziom oleju w silniku","Poziom płynu chłodzącego","Poziom płynu hamulcowego","Płyn w zbiorniku spryskiwaczy","Sygnał dźwiękowy"];
 const LOS_G2=["Światła pozycyjne","Światła mijania","Światła drogowe","Światła STOP","Światła cofania","Kierunkowskazy","Światła awaryjne","Tylne światło przeciwmgłowe"];
 const losuj=a=>a[Math.floor(Math.random()*a.length)];
-function losHtml(){const open=!!S.losOpen;
-  let h=`<section class="card"><button class="tydh" data-act="losToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Losowanie – zadanie nr 1</b><br><span class="small muted">egzamin wewnętrzny, plac</span></span></button>`;
-  if(!open)return h+`</section>`;
-  if(S.los)h+=`<div class="los-w" aria-live="polite"><div>${esc(S.los[0])}</div><div>${esc(S.los[1])}</div></div>`;
-  return h+`<button class="btn pri los-b" data-act="losuj">${S.los?"Losuj ponownie":"Losuj"}</button></section>`}
+function losHtml(){return `<section class="card"><button class="tydh" data-act="losToggle"><span class="grow"><b>▸ Losowanie – zadanie nr 1</b><br><span class="small muted">egzamin wewnętrzny, plac – otwiera pełny ekran</span></span></button></section>`}
+/* P-044b: nakładka na cały ekran (#los) – tylko wynik, „Losuj”, „Zamknij”; stan w S.losOpen/S.los */
+function losSync(){const o=document.getElementById("los");if(!o)return;const open=!!S.losOpen;
+  document.body.classList.toggle("los-on",open);o.hidden=!open;
+  if(!open){o.innerHTML="";return}
+  o.innerHTML=`<button class="btn los-x" data-act="losClose">Zamknij</button><div class="los-w" aria-live="polite">${S.los?`<div>${esc(S.los[0])}</div><div>${esc(S.los[1])}</div>`:""}</div><button class="btn pri los-b" data-act="losuj">${S.los?"Losuj ponownie":"Losuj"}</button>`}
 /* P-033 pkt 5: „Gotówka wg miesięcy” (Więcej, zwinięta, pod rejestrem): jazdy odbyte, rodzaj dodatkowa, płatność gotówką */
 function gotHtml(){const m={};Object.values(S.J).filter(j=>j.rodzaj==="dodatkowa"&&j.status==="odbyta"&&j.platnosc==="gotowka").forEach(j=>{const y=j.data.slice(0,7);(m[y]=m[y]||[]).push(j)});
   const ms=Object.keys(m).sort().reverse(),open=!!S.gotOpen;

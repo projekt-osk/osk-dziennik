@@ -6,12 +6,12 @@ let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;rende
 function barHtml(k,big){const d=Math.min(30,saldo(k)),p=Math.min(30-d,wPlanie(k));let s="";for(let i=0;i<30;i++)s+=`<span class="${i<d?"d":i<d+p?"p":""}"></span>`;return `<div class="bar${big?" big":""}" aria-label="${d} z 30 h, ${p} h w planie">${s}</div>`}
 function daysHtml(k){if(!k.dostepnosc)return `<span class="pill warn">dostępność nieznana</span>`;
   return `<div class="days">${DN.map((n,i)=>{const w=k.dostepnosc[String(i)]||[];return `<span class="${w.length?"on":"off"}" title="${esc(DNI[i])}: ${esc(w.map(wtxt).join(", ")||"brak")}">${n}</span>`}).join("")}</div>`}
-function newKHtml(){const d=S.newK;const id=(d.kat==="OL"?"OL_":"ID_")+String(nextNum(d.kat==="OL"?"OL_":"ID_",d.kat==="OL"?"OL":"ID",3)).padStart(3,"0");
+function newKHtml(){const d=S.newK;const pf=d.kat==="OL"?"OL":d.kat==="OK"?"OK":"ID";const id=pf+"_"+String(nextNum(pf+"_",pf,3)).padStart(3,"0");
   return `<div class="card"><div class="sec-h"><h3>Nowy kursant: ${id}</h3><button class="btn ghost sm" data-act="cancelNewK">Anuluj</button></div>
   <p class="small muted">Kursant = ID + imię + dwie pierwsze litery nazwiska. Pamiętaj dopisać go też w swoich plikach.</p>
-  <div class="grid2"><label class="field"><span class="lbl">Imię</span><input type="text" id="nk-im" maxlength="30" value="${esc(d.im||"")}" data-defer autocomplete="off"></label><label class="field"><span class="lbl">Kategoria</span><select id="nk-kat" data-ch="nk-kat"><option value="staly"${d.kat==="staly"?" selected":""}>Stały – w trakcie kursu</option><option value="OL"${d.kat==="OL"?" selected":""}>OL – dorywczy</option></select></label>
+  <div class="grid2"><label class="field"><span class="lbl">Imię</span><input type="text" id="nk-im" maxlength="30" value="${esc(d.im||"")}" data-defer autocomplete="off"></label><label class="field"><span class="lbl">Kategoria</span><select id="nk-kat" data-ch="nk-kat"><option value="staly"${d.kat==="staly"?" selected":""}>Stały – w trakcie kursu</option><option value="OL"${d.kat==="OL"?" selected":""}>OL – dorywczy</option><option value="OK"${d.kat==="OK"?" selected":""}>OK – inna szkoła</option></select></label>
   <label class="field"><span class="lbl">Litery nazwiska</span><input type="text" id="nk-lit" maxlength="3" value="${esc(d.lit)}" data-defer data-in="nk-lit" autocomplete="off"></label>
-  <label class="field"><span class="lbl">Godziny wyjeżdżone wcześniej</span><input type="number" id="nk-h" min="0" max="30" value="${d.h}" data-defer data-in="nk-h"></label></div>
+  <label class="field"><span class="lbl">Godziny wyjeżdżone wcześniej</span><input type="number" id="nk-h" min="0" max="30" value="${esc(String(d.h))}" data-defer data-in="nk-h"></label></div>
   <div class="row" style="margin-top:10px"><button class="btn pri" data-act="saveNewK">Dodaj ${id}</button></div></div>`}
 
 /* ---------------------------------------------------------- karta */
@@ -36,7 +36,7 @@ function daneHtml(k){
   const s=saldo(k),p=wPlanie(k),js=jOf(k.id),L=lekcje(k),nx=L.next;
   const fut=js.filter(j=>otwSt(j.status)),past=js.filter(j=>j.status==="odbyta").reverse(),odw=js.filter(j=>j.status==="odwołana");
   let hero;
-  if(k.kategoria==="OL")hero=`<div class="lbl">Wyjeżdżone u mnie</div><div class="hero-n num">${s} <small>h</small></div>`;
+  if(k.kategoria==="OL"||k.kategoria==="OK")hero=`<div class="lbl">Wyjeżdżone u mnie</div><div class="hero-n num">${s} <small>h</small></div>`;
   else hero=`<div class="row" style="align-items:flex-end;justify-content:space-between"><div><div class="lbl">Kurs kat. B</div><div class="hero-n num">${Math.min(s,30)} <small>/ 30 h</small></div></div><div class="small muted num" style="text-align:right">pozostało <b style="color:var(--fg)">${Math.max(0,30-s)} h</b>${p?`<br>w planie ${p} h`:""}${k.status==="ukonczony"?`<br>dodatkowe ${dodat(k)} h`:""}</div></div><div style="margin-top:10px">${barHtml(k,true)}</div>`;
   if(nx)hero+=`<button class="next" data-act="openJ" data-id="${nx.id}"><span class="lbl">${nx.data<today()?"Niezamknięta jazda":nx.data===today()?"Dzisiejsza jazda":"Najbliższa jazda"}</span><b>${DNI[dow(nx.data)]} ${fd(nx.data)} · ${t2s(nx.od)}–${t2s(nx.od+nx.h*60)}</b><span class="small muted">${nx.h} h · ${nx.rodzaj}</span></button>`;
   let h=`<section class="card">${hero}</section>`;

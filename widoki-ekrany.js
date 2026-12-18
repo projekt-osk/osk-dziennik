@@ -24,6 +24,7 @@ function render(){
   if(twL!=null&&!S.scrollSk){const tw=v.querySelector(".tw");if(tw)tw.scrollLeft=twL}
   if(focusId){const el=document.getElementById(focusId);if(el){el.focus();if(selS!=null&&el.setSelectionRange)try{el.setSelectionRange(selS,selS)}catch(e){}}}
   if(typeof smsFit==="function")smsFit();
+  if(typeof losSync==="function")losSync();
   if(S.scrollSk){const tw=v.querySelector(".tw");if(tw){tw.scrollLeft=tw.scrollWidth;requestAnimationFrame(()=>tw.scrollLeft=tw.scrollWidth)}S.scrollSk=false}
   if(S.scrollGrid){S.scrollGrid=false;const n=v.querySelector(".grid .now");if(n)n.scrollIntoView({block:"center"})}
 }
@@ -85,12 +86,12 @@ function listaDnia(d){
 
 /* ---------------------------------------------------------- kursanci */
 function kursanciHtml(){
-  const c={w_trakcie:0,ukonczony:0,OL:0,nieaktywni:0};kList().forEach(k=>{if(!k.aktywny)c.nieaktywni++;else c[k.status]=(c[k.status]||0)+1});
+  const c={w_trakcie:0,ukonczony:0,OL:0,OK:0,nieaktywni:0};kList().forEach(k=>{if(!k.aktywny)c.nieaktywni++;else c[k.status]=(c[k.status]||0)+1});
   const q=norm(S.q.trim());
   let list=kList().filter(k=>S.filter==="nieaktywni"?!k.aktywny:(k.aktywny&&k.status===S.filter));
   if(q)list=kList().filter(k=>norm(k.id+" "+nm(k)).includes(q));
   if(S.filter==="w_trakcie"&&!q)list.sort((a,b)=>saldo(a)-saldo(b));
-  const F=[["w_trakcie","W trakcie"],["ukonczony","Po kursie"],["OL","OL"],["nieaktywni","Nieaktywni"]];
+  const F=[["w_trakcie","W trakcie"],["ukonczony","Po kursie"],["OL","OL"],["OK","OK"],["nieaktywni","Nieaktywni"]];
   let h=`<input type="text" id="q" placeholder="Szukaj kursanta" value="${esc(S.q)}" data-in="q" autocomplete="off">
   <div class="seg" role="group" aria-label="Filtr">${F.map(([v,t])=>`<button data-act="filter" data-v="${v}" aria-pressed="${!q&&S.filter===v}">${t} <span class="num">${c[v]||0}</span></button>`).join("")}</div>`;
   if(S.newK)h+=newKHtml();

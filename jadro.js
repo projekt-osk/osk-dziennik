@@ -1,15 +1,15 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.11.26-3"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.18-2"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
 const CZEKA="czeka na kursanta";           // P-017: zatwierdzona przez instruktora propozycja, czeka na odpowiedź kursanta (blokuje miejsce)
 const STATUSY_J=["propozycja",CZEKA,"zaplanowana","odbyta","odwołana"];
 const otwSt=s=>s==="zaplanowana"||s==="propozycja"||s===CZEKA;  // jazda jeszcze nie zamknięta
-const RODZAJE=["kurs","dodatkowa","OL"];
-const ST_K={w_trakcie:"W trakcie kursu",ukonczony:"Ukończony kurs",OL:"OL – dorywczy"};
+const RODZAJE=["kurs","dodatkowa","OL","OK"];
+const ST_K={w_trakcie:"W trakcie kursu",ukonczony:"Ukończony kurs",OL:"OL – dorywczy",OK:"OK – inna szkoła"};
 const GRP={1:"--g1",2:"--g2",3:"--g3",4:"--g4",5:"--g5",6:"--g6",7:"--g7"};
 
 /* ============================================================ stan */
@@ -51,10 +51,10 @@ const kList=()=>Object.values(S.K).sort((a,b)=>a.id.localeCompare(b.id));
 const nm=k=>(k.imie?k.imie+" ":"")+k.litery;
 const lab=id=>{const k=S.K[id];return k?(k.imie?nm(k):id+" "+k.litery):(id||"?")};
 const jOf=id=>Object.values(S.J).filter(j=>j.kursant===id).sort(cmpJ);
-const isKurs=j=>j.rodzaj==="kurs"||j.rodzaj==="OL"; // godziny do kursu/salda: kurs + jazdy u instruktora jako OL (po przejściu OL → stały też się liczą)
+const isKurs=j=>j.rodzaj==="kurs"||j.rodzaj==="OL"||j.rodzaj==="OK"; // godziny do kursu/salda: kurs + jazdy u instruktora jako OL (po przejściu OL → stały też się liczą)
 const pl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return n+" "+(n===1?a:(m10>=2&&m10<=4&&!(m100>=12&&m100<=14))?b:c)};
 const ileJazd=n=>pl(n,"jazda","jazdy","jazd"),ileProp=n=>pl(n,"propozycja","propozycje","propozycji");
-const rodzajeDla=k=>!k?RODZAJE:k.kategoria==="OL"?["OL"]:["kurs","dodatkowa"]; // BUG-004: rodzaj zgodny z kategorią
+const rodzajeDla=k=>!k?RODZAJE:k.kategoria==="OL"?["OL"]:k.kategoria==="OK"?["OK"]:["kurs","dodatkowa"]; // P-044: OK jak OL; BUG-004: rodzaj zgodny z kategorią
 const sumH=a=>a.reduce((s,j)=>s+j.h,0);
 const innych=k=>sumH((k&&k.jazdy_inni)||[]); // P-032: godziny z innym instruktorem (wpisy k.jazdy_inni)
 const przedH=k=>(k.saldo_przed||0)+innych(k); // godziny sprzed 2.11 + z innym instruktorem (do salda 30 h)
@@ -116,21 +116,21 @@ function check(L){
   for(const j of others){if(j.data!==L.data)continue;
     if(j.od<e&&L.od<j.od+j.h*60)W.push(`Kolizja z jazdą: ${lab(j.kursant)}, ${t2s(j.od)}–${t2s(j.od+j.h*60)}`);
     if(j.kursant===L.kursant)W.push(`Kursant ma już jazdę tego dnia (${t2s(j.od)})`)}
-  {const liczy=k&&(L.rodzaj==="kurs"||(L.rodzaj==="OL"&&k.kategoria==="staly"));   // P-020: 1 h dozwolona, gdy do 30 h zostało dokładnie 1 h
+  {const liczy=k&&(L.rodzaj==="kurs"||((L.rodzaj==="OL"||L.rodzaj==="OK")&&k.kategoria==="staly"));   // P-020: 1 h dozwolona, gdy do 30 h zostało dokładnie 1 h
    const przed=liczy?przedH(k)+sumH(others.filter(j=>j.kursant===L.kursant&&isKurs(j)&&cmpJ(j,L)<0)):0;
    if(L.h===1&&!(liczy&&30-przed===1))W.push("Jazda 1 h")}
-  if(k&&(L.rodzaj==="kurs"||(L.rodzaj==="OL"&&k.kategoria==="staly"))){const mine=others.filter(j=>j.kursant===L.kursant&&isKurs(j));
+  if(k&&(L.rodzaj==="kurs"||((L.rodzaj==="OL"||L.rodzaj==="OK")&&k.kategoria==="staly"))){const mine=others.filter(j=>j.kursant===L.kursant&&isKurs(j));
     const before=przedH(k)+sumH(mine.filter(j=>cmpJ(j,L)<0));
     if(L.h===3&&before<8)W.push(`Jazda 3 h przed wyjeżdżeniem 8 h (przed tą jazdą: ${before} h)`);
     const tot=przedH(k)+sumH(mine)+L.h;
     if(tot>30)W.push(`Przekroczone 30 h kursu (razem z planem: ${tot} h)`);else if(tot===29)W.push("Do końca kursu zostanie 1 h");
-    if(k.kategoria==="OL"&&L.rodzaj==="kurs")W.push("Kursant OL – rodzaj jazdy powinien być „OL”");
+    if((k.kategoria==="OL"||k.kategoria==="OK")&&L.rodzaj==="kurs")W.push(`Kursant ${k.kategoria} – rodzaj jazdy powinien być „${k.kategoria}”`);
     else if(k.status==="ukonczony"&&!(L.id&&S.J[L.id]&&S.J[L.id].status==="odbyta"))W.push("Kursant ukończył kurs – to powinna być jazda dodatkowa")}
   if(k&&L.rodzaj==="dodatkowa"&&k.status==="w_trakcie")W.push("Kursant jest w trakcie kursu – jazda dodatkowa nie wchodzi do 30 h");
   if(L.status==="zaplanowana"&&L.data<today())W.push("Termin minął – oznacz jazdę jako odbytą lub odwołaną");
   if(L.status==="propozycja"&&L.data<today())W.push("Termin propozycji minął – zatwierdź ją jako odbytą albo usuń");
   if(L.status===CZEKA&&L.data<today())W.push("Termin minął, a kursant nie potwierdził – oznacz jazdę jako odbytą albo usuń");
-  if(k&&L.rodzaj==="dodatkowa"&&k.kategoria==="OL")W.push("Kursant OL – rodzaj jazdy powinien być „OL”");
+  if(k&&L.rodzaj==="dodatkowa"&&(k.kategoria==="OL"||k.kategoria==="OK"))W.push(`Kursant ${k.kategoria} – rodzaj jazdy powinien być „${k.kategoria}”`);
   return{w:W,day:dayCheck([...others.filter(j=>j.data===L.data),L],L.data)}}
 // P-039 pkt 1: czy kursant (z wyjątkami) ma okno w którymś dniu pn–pt, pomijając dni z całodniowym wyjątkiem instruktora (święto/wolne)
 function dostTydz(k,mon){for(let i=0;i<5;i++){const d=addD(mon,i),ie=instEx(d);

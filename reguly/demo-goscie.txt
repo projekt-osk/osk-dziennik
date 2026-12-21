@@ -1,9 +1,15 @@
 Dostęp gości do wersji demo (…/osk-dziennik/demo/). Projekt Firebase: osk-test-3c32a (NIE osk-dziennik).
-Instruktor nic nie zmienia dla siebie – jego obecna reguła obejmuje już demo.
+Instruktor dla siebie nic nie zmienia – loguje się przyciskiem „Zaloguj kontem Google” jak dotąd.
 
-Firebase Console → osk-test-3c32a → Firestore Database → Rules. Wklej poniższy fragment
-pod linią „match /databases/{database}/documents {”, wpisz adresy gości (małymi literami, w cudzysłowie, po przecinku), Publish.
-Prawdziwych adresów nie zapisuj w tym repozytorium – jest publiczne.
+Raz:
+1. Authentication → Sign-in method → Email/Password: włączone.
+2. Firestore Database → Rules: pod linią „match /databases/{database}/documents {” wklej fragment z dołu, Publish.
 
-    function goscDemo() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ["adres1@gmail.com", "adres2@gmail.com"]; }
+Każdy gość (dowolny adres e-mail, nie musi być Gmail):
+1. Authentication → Users → Add user: e-mail i hasło; hasło przekaż gościowi.
+2. Dopisz jego adres do listy w Rules (małymi literami, w cudzysłowie, po przecinku), Publish. NAJPIERW konto, potem reguła.
+Odebranie dostępu: usuń adres z listy i konto z Users.
+Prawdziwych adresów i haseł nie zapisuj w tym repozytorium – jest publiczne.
+
+    function goscDemo() { return request.auth != null && request.auth.token.email in ["adres1@example.com", "adres2@example.com"]; }
     match /demo/dane/{document=**} { allow read, write: if goscDemo(); }

@@ -20,7 +20,7 @@ await przypadek("ostrzeżenia tylko zamierzone (różne dni wczytania)", async (
   for (const d of ["2026-12-21T09:00", "2027-01-06T12:00", "2027-01-15T18:00", "2027-02-13T10:00", "2027-02-17T07:00"]) {
     await wczytaj(d);
     const o = await strona().evaluate(() => { const r = []; Object.values(S.J).forEach((j) => check(j).w.forEach((w) => r.push(w))); const dni = [...new Set(Object.values(S.J).map((j) => j.data))].flatMap((x) => dayCheck(Object.values(S.J).filter((j) => j.data === x), x)); return { r: r.sort(), dni, wm: weekMin(monday(today())).map((x) => x.k.id) }; });
-    assert.equal(o.r.length, 2, d + " " + JSON.stringify(o.r)); assert.match(o.r[0], /Poza dostępnością/); assert.match(o.r[1], /Termin minął/);
+    assert.equal(o.r.length, 3, d + " " + JSON.stringify(o.r)); assert.match(o.r[0], /Poza dostępnością/); assert.match(o.r[1], /Poza dostępnością/); assert.match(o.r[2], /Termin minął/);
     assert.deepEqual(o.dni, ["Luka 120 min (12:00–14:00)"], d); assert.deepEqual(o.wm, ["ID_006"], d);
   }
 });
@@ -84,4 +84,13 @@ await przypadek("SMS bez ASAP (1 i kilka terminów), nazwy umiejętności, pasek
   assert.ok(!/ASAP|Łuk na placu/.test(w), w); assert.match(w, /Pas ruchu\|Zatrzymanie w wyznaczonym miejscu/);
   assert.match(await tekst(".testbar"), /^DEMO – dane testowe$/);
 
+});
+await przypadek("logowanie e-mailem: błędne i dobre hasło", async () => {
+  await wczytaj("2026-12-22T09:00"); assert.equal(await strona().locator('.les .wn').count(), 1); await strona().locator('.les .wn').scrollIntoViewIfNeeded(); await Z("dzis-ostrzezenie");
+  await zakladka("grafik"); assert.equal(await strona().locator('.blk .warn').count(), 1); await strona().locator('.blk .warn').scrollIntoViewIfNeeded(); await Z("grafik-ostrzezenie");
+  await strona().evaluate(() => window.oskFb.logout()); await strona().waitForTimeout(300);
+  await strona().fill("#dl-mail", "gosc@wp.pl"); await strona().fill("#dl-haslo", "zle"); await klik("#dl-ok");
+  assert.match(await tekst("#view"), /Nieprawidłowy e-mail lub hasło/); assert.equal(await strona().inputValue("#dl-mail"), "gosc@wp.pl"); await Z("logowanie");
+  await strona().fill("#dl-haslo", "dobre"); await strona().press("#dl-haslo", "Enter"); await strona().waitForTimeout(500);
+  await zakladka("dzis"); assert.match(await tekst("#view"), /Anna Kowalska/);
 });

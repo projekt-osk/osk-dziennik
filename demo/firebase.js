@@ -3,7 +3,7 @@
    Udostępnia window.oskFb: set, del, batch, listen, onUser, login, logout, user. Zdarzenie „osk-fb” = gotowe. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  getAuth, GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult,
   setPersistence, browserLocalPersistence, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
@@ -63,6 +63,8 @@ const fb = {
       await signInWithRedirect(auth, p);
     }
   },
+  // Demo: e-mail (dowolna poczta) + hasło; konto zakłada instruktor w konsoli Firebase, aplikacja nie rejestruje nowych.
+  loginMail: (email, haslo) => signInWithEmailAndPassword(auth, email, haslo),
   logout: () => signOut(auth)
 };
 

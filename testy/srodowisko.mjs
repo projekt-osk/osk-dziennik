@@ -58,6 +58,7 @@ const fb={srodowisko:window.OSK_KONFIG?.srodowisko||"test",get user(){return use
   listen:(c,ok,fail)=>{const l={c,ok,fail};sl.push(l);if(ready)setTimeout(()=>ok(snap(c)));return()=>{const i=sl.indexOf(l);if(i>=0)sl.splice(i,1)}},
   onUser:(fn)=>{ul.push(fn);setTimeout(()=>fn(user))},
   login:async()=>{user={uid:"u1",email:"test@osk.test",nazwa:"Test"};ul.forEach(f=>f(user))},
+  loginMail:async(e,h)=>{if(h!=="dobre")throw{code:"auth/invalid-credential"};user={uid:"u2",email:e,nazwa:""};ul.forEach(f=>f(user))},
   logout:async()=>{user=null;ul.forEach(f=>f(null))},
   oczekujace:()=>st.q.length};
 window.oskFb=fb;dispatchEvent(new Event("osk-fb"));

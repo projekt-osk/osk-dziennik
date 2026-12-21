@@ -27,7 +27,7 @@ function demoDane(){
   os("ID_002","Piotr","Zieliński",12,[480,840]);
   os("ID_003","Zuzanna","Wójcik",24,[720,1200],{uwagi:"Kończy kurs – egzamin wewnętrzny po ostatniej jeździe."});
   os("ID_004","Jakub","Kamiński",30,[480,1200]);
-  os("ID_005","Maja","Lewandowska",6,[720,1200]);
+  os("ID_005","Maja","Lewandowska",6,[720,1200],{wyjatki:[{od:W[0],do:W[0],okna:[[900,1200]],powod:"Praca do 15:00"}]});   // dziś jazda 14:30 → ostrzeżenie „Poza dostępnością kursanta”
   os("ID_006","Tomasz","Szymański",0,[900,1200],{uwagi:"Nowy kursant – jeszcze bez jazd."});
   os("ID_007","Natalia","Dąbrowska",8,[480,1020],{jazdy_inni:[{id:1,h:2,data:W[-5],notatka:"Zastępstwo – jazda z innym instruktorem"}]});
   os("ID_008","Michał","Król",10,[720,1200],{woli_3h:true,preferencje:"Woli dłuższe jazdy po południu."});

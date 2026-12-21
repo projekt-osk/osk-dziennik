@@ -195,6 +195,10 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "nk-kat":{const d=S.newK;const g=i=>document.getElementById(i);if(g("nk-im"))d.im=g("nk-im").value;if(g("nk-lit"))d.lit=g("nk-lit").value;if(g("nk-h"))d.h=g("nk-h").value;d.kat=el.value;render();break}
     case "ex-typ":{S.addEx.typ=el.value;S.addEx.od=document.getElementById("ex-od").value;const dd=document.getElementById("ex-do");if(dd)S.addEx.do=dd.value;S.addEx.pow=document.getElementById("ex-pow").value;render();break}
   }});
+document.addEventListener("submit",e=>{if(e.target.id!=="dlogin")return;e.preventDefault();if(!S.db||S.loginBusy)return;
+  const m=document.getElementById("dl-mail").value.trim(),h=document.getElementById("dl-haslo").value;S.loginMail=m;S.loginErr=null;S.loginBusy=true;render();
+  S.db.loginMail(m,h).then(()=>{S.loginBusy=false;S.loginMail="";render()},er=>{const c=String(er&&er.code||"");S.loginBusy=false;
+    S.loginErr=/invalid|wrong-password|user-not-found/.test(c)?"Nieprawidłowy e-mail lub hasło.":c.includes("user-disabled")?"To konto jest wyłączone.":c.includes("too-many")?"Zbyt wiele prób – spróbuj za kilka minut.":c.includes("network")?"Brak połączenia z internetem.":c.includes("operation-not-allowed")?"Logowanie e-mailem nie jest włączone w Firebase (Authentication → Sign-in method).":"Nie udało się zalogować ("+c+").";render()})});
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(S.pending)render()},0)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.draft)closeSheet()});
 

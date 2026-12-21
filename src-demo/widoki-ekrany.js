@@ -29,7 +29,11 @@ function render(){
   if(S.scrollGrid){S.scrollGrid=false;const n=v.querySelector(".grid .now");if(n)n.scrollIntoView({block:"center"})}
 }
 // F-2026.11.25: ekran logowania (bez zalogowania brak danych)
-function loginHtml(){return `<section class="card"><h3>Logowanie</h3><p class="small muted">Wersja demonstracyjna ze zmyślonymi danymi. Zaloguj się kontem Google, któremu instruktor nadał dostęp.</p>${S.loginErr?`<div class="banner" role="alert">${esc(S.loginErr)}</div>`:""}<div class="row" style="margin-top:10px"><button class="btn pri" data-act="zaloguj">Zaloguj przez Google</button></div></section>`}
+function loginHtml(){return `<section class="card"><h3>Logowanie</h3><p class="small muted">Wersja demonstracyjna ze zmyślonymi danymi. Zaloguj się adresem e-mail i hasłem otrzymanym od instruktora.</p>${S.loginErr?`<div class="banner" role="alert">${esc(S.loginErr)}</div>`:""}
+  <form id="dlogin" autocomplete="on" style="margin-top:10px;display:grid;gap:12px;max-width:420px"><label class="field"><span class="lbl">E-mail</span><input type="email" id="dl-mail" autocomplete="username" value="${esc(S.loginMail||"")}" required></label>
+  <label class="field"><span class="lbl">Hasło</span><input type="password" id="dl-haslo" autocomplete="current-password" required></label>
+  <div class="row"><button class="btn pri" type="submit" id="dl-ok"${S.loginBusy?" disabled":""}>${S.loginBusy?"Loguję…":"Zaloguj"}</button></div></form>
+  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="zaloguj">Zaloguj kontem Google</button></div></section>`}
 function topHtml(){
   const v=S.view;
   if(v==="karta"&&S.K[S.kid]){const k=S.K[S.kid];return `<button class="iconbtn" data-act="back" aria-label="Wróć do listy kursantów">‹</button><div class="tt"><h1>${esc(k.imie||k.id)} <span class="muted" style="font-weight:400">${esc(k.litery)}</span></h1><span class="sub">${ST_K[k.status]||k.status}${k.aktywny?"":" · nieaktywny"}</span></div><button class="iconbtn pri" data-act="newJ" data-k="${k.id}" aria-label="Dodaj jazdę">+</button>`}

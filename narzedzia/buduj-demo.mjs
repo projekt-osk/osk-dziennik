@@ -17,7 +17,7 @@ const firebase = {
   messagingSenderId: "222503608448",
   appId: "1:222503608448:web:ef9f3942bf8559880cc665"
 };
-const BAR = '<div class="testbar" style="background:#FFD21F;color:#1B1B1B;text-align:center;font:700 13px/1.2 sans-serif;padding:5px 8px">DEMO – dane testowe, osoby zmyślone</div>' +
+const BAR = '<div class="testbar" style="background:#FFD21F;color:#1B1B1B;text-align:center;font:700 13px/1.2 sans-serif;padding:5px 8px">DEMO – dane testowe</div>' +
   '<style>.ktabs{top:calc(env(safe-area-inset-top,0px) + 84px)!important}</style>';
 const PLIKI = ["style.css", "jadro.js", "baza.js", "widoki-karta.js", "widoki-ekrany.js", "tydzien-pdf.js", "tryb-generator.js",
   "wiadomosci-arkusz.js", "kopia.js", "demo.js", "zdarzenia.js", "firebase.js", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];

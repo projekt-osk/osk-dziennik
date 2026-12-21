@@ -17,7 +17,7 @@ function demoDane(){
   const U=[["1.1","Pozycja za kierownicą"],["1.2","Ruszanie i zatrzymywanie"],["1.3","Zmiana biegów"],["1.4","Ruszanie pod górę"],
     ["2.1","Przejścia dla pieszych","o"],["2.2","Przejazdy kolejowe","o"],["2.3","Przystanki i szkoły","o"],["3.1","Jezdnia jednokierunkowa","o"],["3.2","Wybór pasa ruchu","o"],
     ["4.1","Skrzyżowania równorzędne","o"],["4.2","Skrzyżowania ze światłami","o"],["4.3","Ronda","o"],["5.1","Zmiana pasa ruchu"],["5.2","Wyprzedzanie i omijanie"],["5.3","Zawracanie"],
-    ["6.1","Parkowanie prostopadłe"],["6.2","Parkowanie równoległe"],["7.1","Łuk na placu"],["7.2","Hamowanie awaryjne"]].map(([nr,nazwa,o])=>({nr,nazwa,sekcja:o?"obserwacje":"cwiczenia"}));
+    ["6.1","Parkowanie prostopadłe"],["6.2","Parkowanie równoległe"],["7.1","Pas ruchu"],["7.2","Zatrzymanie w wyznaczonym miejscu"]].map(([nr,nazwa,o])=>({nr,nazwa,sekcja:o?"obserwacje":"cwiczenia"}));
   const MIEJ=["Plac manewrowy","Centrum","Obwodnica","Osiedle – strefa 30","Trasa egzaminacyjna"],TEO=["Pierwszeństwo","Znaki i sygnały","Obsługa pojazdu","Pierwsza pomoc"];
   const K={},J=[];
   const os=(id,imie,nazw,h,okno,o)=>{const dor=id.startsWith("DO"),d={};for(let i=0;i<7;i++)d[i]=okno&&i<5?[okno.slice()]:[];

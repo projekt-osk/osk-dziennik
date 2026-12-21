@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src-demo/ (repo osk-dziennik); wersję demo buduje narzedzia/buduj-demo.mjs */
 /* ============================================================ stałe */
-const BUILD="DEMO-2026.12.21-1"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="DEMO-2026.12.22-1"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia

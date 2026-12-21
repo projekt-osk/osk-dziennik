@@ -77,3 +77,11 @@ await przypadek("reset: dwa dotknięcia, dane wracają", async () => {
   assert.match(await tekst("#view"), /dotknij ponownie/); await klik('[data-act="demoGo"]');
   assert.equal(stanSerwera().jazdy.J_0015.status, "zaplanowana"); assert.equal(Object.keys(stanSerwera().jazdy).length, 31);
 });
+await przypadek("SMS bez ASAP (1 i kilka terminów), nazwy umiejętności, pasek", async () => {
+  await wczytaj("2026-12-21T09:00");
+  const w = await strona().evaluate(() => { const dwa = smsTxt("ID_005"), l = smsJazdy("ID_005"); delete S.J[l[1].id]; return [dwa, smsTxt("ID_005"), ...S.META.slowniki.umiejetnosci.map((u) => u.nazwa)].join("|"); });
+  assert.match(w, /jak najszybciej, czy wszystkie terminy Ci odpowiadają/); assert.match(w, /jak najszybciej, czy termin Ci odpowiada/);
+  assert.ok(!/ASAP|Łuk na placu/.test(w), w); assert.match(w, /Pas ruchu\|Zatrzymanie w wyznaczonym miejscu/);
+  assert.match(await tekst(".testbar"), /^DEMO – dane testowe$/);
+
+});

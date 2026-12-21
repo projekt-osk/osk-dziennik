@@ -1,0 +1,9 @@
+Dostęp gości do wersji demo (…/osk-dziennik/demo/). Projekt Firebase: osk-test-3c32a (NIE osk-dziennik).
+Instruktor nic nie zmienia dla siebie – jego obecna reguła obejmuje już demo.
+
+Firebase Console → osk-test-3c32a → Firestore Database → Rules. Wklej poniższy fragment
+pod linią „match /databases/{database}/documents {”, wpisz adresy gości (małymi literami, w cudzysłowie, po przecinku), Publish.
+Prawdziwych adresów nie zapisuj w tym repozytorium – jest publiczne.
+
+    function goscDemo() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ["adres1@gmail.com", "adres2@gmail.com"]; }
+    match /demo/dane/{document=**} { allow read, write: if goscDemo(); }

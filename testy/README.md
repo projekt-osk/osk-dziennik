@@ -27,3 +27,6 @@ Każdy przypadek uruchamia świeżą przeglądarkę. Błąd JS na stronie = FAIL
 - `stanSerwera()` – dokumenty „serwera”; `saldo(id)` – niezależne saldo; `offline(bool)` – online czeka na zapisy
 - `strona()` – Playwright `page`; `bledyStrony()`; `zrzut(nazwa)`; `zamknij()`; `przypadek(nazwa, fn)`
 Pułapki: drugie kliknięcie w 450 ms jest ignorowane; pola `data-defer` zapisują po Tab.
+
+## Wersja demo
+`testy/demo.test.mjs` testuje `demo/` (zmienna `OSK_APP=demo`, ustawiana w teście). Najpierw `node narzedzia/buduj-demo.mjs`.

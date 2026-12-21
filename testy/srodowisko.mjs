@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const TU = dirname(fileURLToPath(import.meta.url));
-const APP = join(TU, "..", "test");
+const APP = join(TU, "..", process.env.OSK_APP || "test");
 const req = createRequire(import.meta.url);
 let pw;
 try { pw = req("playwright"); } catch { pw = createRequire("/opt/npm-tools/node_modules/")("playwright"); }
@@ -51,7 +51,7 @@ const kolejka=(ops)=>{const p=new Promise(r=>res.set(ops[ops.length-1],r));
 (async()=>{try{if(navigator.onLine){await flush();st.cache=await window.__srv("snap");synced=true;save()}}catch(e){}
   st.cache=st.cache||{};ready=true;notify()})();
 addEventListener("online",()=>{flush().then(async()=>{if(!st.q.length){try{st.cache=await window.__srv("snap");synced=true;save();notify()}catch(e){}}})});
-const fb={srodowisko:"test",get user(){return user},
+const fb={srodowisko:window.OSK_KONFIG?.srodowisko||"test",get user(){return user},
   set:(c,id,data)=>kolejka([{t:"set",c,id,d:enc(data,false)}]),
   del:(c,id)=>kolejka([{t:"del",c,id}]),
   batch:(ops)=>kolejka(ops.map(([r,c,id,d])=>r==="set"?{t:"set",c,id,d:enc(d,false)}:{t:"del",c,id})),
@@ -151,7 +151,7 @@ export function saldo(idKursanta) {
   const s = stanSerwera(), k = s.kursanci[idKursanta];
   if (!k) throw new Error("brak kursanta na serwerze: " + idKursanta);
   const inni = (k.jazdy_inni || []).reduce((a, x) => a + x.h, 0);
-  const odbyte = Object.values(s.jazdy).filter((j) => j.kursant === idKursanta && (j.rodzaj === "kurs" || j.rodzaj === "OL" || j.rodzaj === "OK") && j.status === "odbyta")
+  const odbyte = Object.values(s.jazdy).filter((j) => j.kursant === idKursanta && (j.rodzaj === "kurs" || j.rodzaj === "OL" || j.rodzaj === "OK" || j.rodzaj === "dorywcza") && j.status === "odbyta")
     .reduce((a, j) => a + j.h, 0);
   return (k.saldo_przed || 0) + inni + odbyte;
 }

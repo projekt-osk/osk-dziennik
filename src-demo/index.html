@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script>window.oskBlad=function(p){if(window.oskBladPokazany)return;window.oskBladPokazany=1;function pokaz(){var d=document.createElement("div");d.id="osk-blad";d.setAttribute("role","alert");d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;margin:16px;padding:16px;border:2px solid #b00020;border-radius:8px;font:16px/1.4 sans-serif;background:#fff;color:#000";d.textContent="Nie udało się wczytać pliku \u201E"+p+"\u201D. Sprawdź połączenie i odśwież stronę (na tablecie: zamknij kartę i otwórz ponownie).";document.body.appendChild(d)}if(document.body)pokaz();else document.addEventListener("DOMContentLoaded",pokaz)};</script>
+<script>try{var m=localStorage.getItem("osk-demo-motyw");if(m==="dark"||m==="light")document.documentElement.dataset.theme=m}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v={{BUILD}}" onerror="oskBlad('style.css')">
 </head>
 <body>

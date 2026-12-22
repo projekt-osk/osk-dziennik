@@ -1,5 +1,5 @@
 "use strict";
-/* demo.js – dane wersji demonstracyjnej: 10 zmyślonych osób, jazdy i koszty. Daty liczone od dnia wczytania, tylko dni robocze.
+/* demo.js – dane wersji demonstracyjnej: 13 zmyślonych osób, jazdy i koszty. Daty liczone od dnia wczytania, tylko dni robocze.
    Każda sytuacja występuje raz, żeby ekran był czytelny (opis: demoHtml). Wczytanie zastępuje CAŁĄ zawartość demo. */
 // Święta i dni wolne (stałe + ruchome liczone od Wielkanocy) – w demo zaznaczone jako wolne instruktora
 function demoSwieta(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
@@ -23,14 +23,18 @@ function demoDane(){
   const os=(id,imie,nazw,h,okno,o)=>{const dor=id.startsWith("DO"),d={};for(let i=0;i<7;i++)d[i]=okno&&i<5?[okno.slice()]:[];
     K[id]=Object.assign({id,imie,litery:nazw,kategoria:dor?"dorywczy":"staly",status:dor?"dorywczy":h>=30?"ukonczony":"w_trakcie",aktywny:true,saldo_przed:h,dodatkowe_przed:0,
       dostepnosc:okno?d:null,wyjatki:[],preferencje:"",oznaczenia:{},miejsca:Object.fromEntries(MIEJ.map(m=>[m,[]])),teoria:Object.fromEntries(TEO.map(x=>[x,false])),teoriaJ:{},uwagi:""},o||{})};
-  os("ID_001","Anna","Kowalska",4,[480,840]);
-  os("ID_002","Piotr","Zieliński",12,[480,840]);
+  os("ID_001","Anna","Kowalska",2,[480,840]);
+  os("ID_002","Piotr","Zieliński",8,[480,840]);
   os("ID_003","Zuzanna","Wójcik",24,[720,1200],{uwagi:"Kończy kurs – egzamin wewnętrzny po ostatniej jeździe."});
   os("ID_004","Jakub","Kamiński",30,[480,1200]);
-  os("ID_005","Maja","Lewandowska",6,[720,1200],{wyjatki:[{od:W[0],do:W[0],okna:[[900,1200]],powod:"Praca do 15:00"}]});   // dziś jazda 14:30 → ostrzeżenie „Poza dostępnością kursanta”
+  os("ID_005","Maja","Lewandowska",4,[720,1200],{wyjatki:[{od:W[0],do:W[0],okna:[[900,1200]],powod:"Praca do 15:00"}]});   // dziś jazda 14:30 → ostrzeżenie „Poza dostępnością kursanta”
   os("ID_006","Tomasz","Szymański",0,[900,1200],{uwagi:"Nowy kursant – jeszcze bez jazd."});
-  os("ID_007","Natalia","Dąbrowska",8,[480,1020],{jazdy_inni:[{id:1,h:2,data:W[-5],notatka:"Zastępstwo – jazda z innym instruktorem"}]});
-  os("ID_008","Michał","Król",10,[720,1200],{woli_3h:true,preferencje:"Woli dłuższe jazdy po południu."});
+  os("ID_007","Natalia","Dąbrowska",4,[480,1020],{jazdy_inni:[{id:1,h:2,data:W[-5],notatka:"Zastępstwo – jazda z innym instruktorem"}]});
+  os("ID_008","Michał","Król",8,[720,1200],{woli_3h:true,preferencje:"Woli dłuższe jazdy po południu."});
+  // zaczynają kurs dopiero w kolejnym tygodniu grafiku – dzięki nim generator ma kim wypełnić resztę miesiąca
+  os("ID_009","Julia","Adamska",0,[840,1200]);
+  os("ID_010","Kacper","Lis",0,[480,840]);
+  os("ID_011","Wiktor","Baran",0,[600,1080]);
   os("DO_001","Karolina","Mazur",0,null);
   os("DO_002","Oskar","Pawlak",0,null);
   const teraz=t0===W[0]?nowMin():-1;
@@ -50,6 +54,15 @@ function demoDane(){
   jz(2,480,2,"ID_001",P);jz(2,600,2,"ID_002",Z);jz(2,720,2,"ID_005",C);jz(2,870,2,"ID_003",Z);
   jz(3,480,2,"ID_008",Z);jz(3,600,2,"ID_004",Z,{rodzaj:"dodatkowa",platnosc:"przelew"});jz(3,720,2,"ID_005",C);jz(3,870,2,"ID_007",P);  // Michał o 8:00 → poza dostępnością
   jz(4,480,2,"ID_001",P);
+  // dalszy grafik: od końca powyższych jazd do 10.01.2027 (później: do końca następnego tygodnia); reszta miesiąca zostaje dla generatora
+  const stop=t0<"2027-01-04"?"2027-01-10":addD(monday(W[4]),dow(W[4])<2?6:13);
+  const WZOR=[[[480,2,"ID_001"],[600,2,"ID_010"],[720,3,"ID_008"],[930,2,"ID_006"]],
+    [[480,2,"ID_002"],[600,2,"ID_007"],[720,2,"ID_005"],[870,2,"ID_009"],[990,2,"ID_006"]],
+    [[480,2,"ID_001"],[600,2,"ID_011"],[720,2,"ID_010"],[870,3,"ID_008"]],
+    [[480,2,"ID_007"],[600,2,"ID_002"],[720,2,"ID_005"],[870,2,"ID_011"],[990,2,"ID_009"]],
+    [[480,2,"ID_010"],[600,2,"DO_001"],[720,2,"ID_011"],[870,2,"ID_009"]]];
+  for(let d=krok(W[4],1),i=0;d<=stop;d=krok(d,1),i++){W["n"+i]=d;WZOR[i%5].forEach(([od,h,k])=>jz("n"+i,od,h,k,Z))}
+  ["ID_009","ID_010","ID_011"].forEach(k=>{const p=J.filter(j=>j.kursant===k).map(j=>j.data).sort()[0]||addD(stop,1);K[k].wyjatki=[{od,do:addD(p,-1),okna:[],powod:"Kurs od "+fd(p)}]});
   // karta postępów
   K.ID_001.oznaczenia={"1.2":[[a1,"X"],[a2,"V"]],"1.3":[[a1,"X"],[a2,"X"]],"6.1":[[a2,"X"]],"3.2":[[a2,"V"]]};
   K.ID_002.oznaczenia={"4.3":[[p1,"X"],[p2,"V"]],"5.1":[[p2,"V"]],"6.2":[[p2,"X"]]};
@@ -58,7 +71,7 @@ function demoDane(){
   const byl=(k,m,l)=>K[k].miejsca[m]=l;byl("ID_001","Plac manewrowy",[a1]);byl("ID_001","Osiedle – strefa 30",[a2]);byl("ID_002","Centrum",[p1,p2]);byl("ID_002","Obwodnica",[p2]);byl("ID_003","Trasa egzaminacyjna",[z1]);byl("ID_007","Centrum",[n1,n2]);byl("ID_008","Obwodnica",[m1]);
   const zal=(k,t,j)=>{K[k].teoria[t]=true;if(j)K[k].teoriaJ[t]=j};zal("ID_001","Obsługa pojazdu",a1);zal("ID_002","Pierwszeństwo",p1);TEO.forEach(t=>zal("ID_003",t,z1));TEO.forEach(t=>zal("ID_004",t));zal("ID_007","Znaki i sygnały",n1);
   const KO=[{id:"KO_demo1",data:W[-2],rodzaj:"Paliwo",kwota:210,notatka:""},{id:"KO_demo2",data:W[-1],rodzaj:"Inne",kwota:35,notatka:"Myjnia"}];
-  const META={nastepne_id:{ID:9,DO:3,jazda:J.length+1},slowniki:{umiejetnosci:U,miejsca:MIEJ,teoria:TEO},ostatnia_kopia:t0,demo_od:t0};
+  const META={nastepne_id:{ID:12,DO:3,jazda:J.length+1},slowniki:{umiejetnosci:U,miejsca:MIEJ,teoria:TEO},ostatnia_kopia:t0,demo_od:t0};
   return{INST,META,K:Object.values(K),J,KO}}
 function demoWczytaj(){const D=demoDane(),ops=[];
   const nowe={kursanci:D.K,jazdy:D.J,koszty:D.KO},stare={kursanci:S.K,jazdy:S.J,koszty:S.KO||{}};

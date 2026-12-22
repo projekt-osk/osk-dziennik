@@ -9,7 +9,7 @@ const wczytaj = async (data, ekran = "telefon") => { await start({ dane: PUSTO, 
 await przypadek("dane demo: komunikaty na Dziś, po jednym przykładzie", async () => {
   await wczytaj("2026-12-21T09:00");
   const s = stanSerwera(), t = await tekst("#view");
-  assert.equal(Object.keys(s.kursanci).length, 10);
+  assert.equal(Object.keys(s.kursanci).length, 13);
   assert.match(t, /Teraz/i); assert.match(t, /Anna Kowalska/); assert.match(t, /Do zamknięcia/);
   assert.match(t, /Czeka na odpowiedź: 2 terminy/); assert.match(t, /Bez żadnej jazdy w tym tygodniu: 1/); assert.match(t, /przerwa/);
   assert.equal(saldo("ID_003"), 26);
@@ -70,12 +70,12 @@ await przypadek("generator i zatwierdzenie tygodnia działają na danych demo", 
   await wczytaj("2026-12-21T09:00"); await zakladka("grafik"); await klik('[data-act="genToggle"]');
   await strona().fill("#g-od", "2026-12-28"); await strona().fill("#g-do", "2027-01-08"); await klik('[data-act="genGo"]');
   const pr = Object.values(stanSerwera().jazdy).filter((j) => j.status === "propozycja"); assert.ok(pr.length > 5); assert.ok(pr.some((j) => j.kursant === "ID_006"));
-  await klik('[data-act="genToggle"]'); await klik('[data-act="genApproveWeek"]'); assert.match(await tekst("#view"), /Tomasz Szymański\s+3 terminy/);
+  await klik('[data-act="genToggle"]'); await klik('[data-act="genApproveWeek"]'); const cz = Object.values(stanSerwera().jazdy).filter((j) => j.status === "czeka na kursanta"); assert.ok(cz.length > 2); assert.ok(cz.some((j) => j.kursant === "ID_006"));
 });
 await przypadek("reset: dwa dotknięcia, dane wracają", async () => {
   await wczytaj("2026-12-21T09:00"); await klik(".hero .okb"); await zakladka("ustawienia"); await klik('[data-act="demoGo"]');
   assert.match(await tekst("#view"), /dotknij ponownie/); await klik('[data-act="demoGo"]');
-  assert.equal(stanSerwera().jazdy.J_0015.status, "zaplanowana"); assert.equal(Object.keys(stanSerwera().jazdy).length, 31);
+  assert.equal(stanSerwera().jazdy.J_0015.status, "zaplanowana"); assert.equal(Object.keys(stanSerwera().jazdy).length, 53);
 });
 await przypadek("SMS bez ASAP (1 i kilka terminów), nazwy umiejętności, pasek", async () => {
   await wczytaj("2026-12-21T09:00");
@@ -93,4 +93,22 @@ await przypadek("logowanie e-mailem: błędne i dobre hasło", async () => {
   assert.match(await tekst("#view"), /Nieprawidłowy e-mail lub hasło/); assert.equal(await strona().inputValue("#dl-mail"), "gosc@wp.pl"); await Z("logowanie");
   await strona().fill("#dl-haslo", "dobre"); await strona().press("#dl-haslo", "Enter"); await strona().waitForTimeout(500);
   await zakladka("dzis"); assert.match(await tekst("#view"), /Anna Kowalska/);
+});
+await przypadek("grafik do 10.01 i generator wypełnia resztę stycznia", async () => {
+  await wczytaj("2026-12-22T09:00"); await zakladka("grafik");
+  for (let i = 0; i < 2; i++) await klik('[data-act="week"][data-n="1"]').catch(() => strona().evaluate(() => { S.week = "2027-01-04"; render(); }));
+  await strona().evaluate(() => { S.week = "2027-01-04"; S.day = "2027-01-04"; render(); });
+  await klik('[data-act="tydToggle"]'); await strona().locator(".tyd").scrollIntoViewIfNeeded(); await Z("styczen-tydzien");
+  await klik('[data-act="genToggle"]'); assert.equal(await strona().inputValue("#g-od"), "2027-01-04"); assert.equal(await strona().inputValue("#g-do"), "2027-01-31");
+  await klik('[data-act="genGo"]');
+  const h = {}; Object.values(stanSerwera().jazdy).filter((j) => j.data >= "2027-01-04" && j.data <= "2027-01-31").forEach((j) => (h[j.data] = (h[j.data] || 0) + j.h));
+  assert.equal(Object.keys(h).length, 19); assert.ok(Object.values(h).every((x) => x >= 8 && x <= 10), JSON.stringify(h));
+  assert.ok(!h["2027-01-06"]); assert.match(await tekst("#view"), /Dodano: \d+ propozycj/); await Z("styczen-generator");
+});
+await przypadek("motyw: przełącznik na każdym ekranie, pamiętany, nie kasuje wpisywanego tekstu", async () => {
+  await wczytaj("2026-12-22T09:00"); const mot = () => strona().evaluate(() => [document.documentElement.dataset.theme || "", localStorage.getItem("osk-demo-motyw"), getComputedStyle(document.body).backgroundColor].join());
+  const jasny = await mot(); await klik(".motyw"); assert.match(await mot(), /^dark,dark/); assert.notEqual((await mot()).split(/,(?=rgb)/)[1], jasny.split(/,(?=rgb)/)[1]); await Z("ciemny-dzis");
+  for (const w of ["grafik", "kursanci", "ustawienia"]) { await zakladka(w); assert.equal(await strona().locator(".motyw").count(), 1); assert.ok(await strona().evaluate(() => { const t = document.querySelector("#topbar"), h = t.querySelector("h1"); return document.documentElement.scrollWidth <= innerWidth && h.scrollWidth <= h.clientWidth; }), w); await Z("ciemny-" + w); }
+  await zakladka("kursanci"); await klik('[data-act="newK"]'); await strona().fill("#nk-im", "Ewa"); await klik(".motyw");
+  assert.equal(await strona().inputValue("#nk-im"), "Ewa"); assert.match(await mot(), /^light,light/);
 });

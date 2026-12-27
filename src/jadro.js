@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.12.18-10"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.27-1"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
@@ -63,6 +63,8 @@ const sumH=a=>a.reduce((s,j)=>s+j.h,0);
 const innych=k=>sumH((k&&k.jazdy_inni)||[]); // P-032: godziny z innym instruktorem (wpisy k.jazdy_inni)
 const przedH=k=>(k.saldo_przed||0)+innych(k); // godziny sprzed 2.11 + z innym instruktorem (do salda 30 h)
 const saldo=k=>przedH(k)+sumH(jOf(k.id).filter(j=>isKurs(j)&&j.status==="odbyta"));
+const uInnych=k=>innych(k)+((k&&k.godziny_poprz)||0); // P-048: godziny u innych instruktorów (wpisy + „od poprzedniego instruktora”)
+const uMnie=k=>Math.max(0,saldo(k)-uInnych(k)); // P-048: „Wyjeżdżone u mnie” (OL/OK) – saldo bez godzin u innych
 const wPlanie=k=>sumH(jOf(k.id).filter(j=>isKurs(j)&&otwSt(j.status)));
 const czekaOf=id=>jOf(id).filter(j=>j.status===CZEKA);
 const ileTerm=n=>pl(n,"termin","terminy","terminów");

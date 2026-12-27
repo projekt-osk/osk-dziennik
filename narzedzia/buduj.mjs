@@ -12,7 +12,7 @@ const BUILD = /const BUILD="([^"]+)"/.exec(readFileSync(join(SRC, "jadro.js"), "
 
 const ENV = {
   prod: {
-    out: ROOT, nazwa: "OSK", tytul: "OSK – dziennik instruktora", kolor: "#1a5fb4", pomin: "test/",
+    out: ROOT, nazwa: "OSK", tytul: "OSK – dziennik instruktora", kolor: "#1a5fb4", pomin: "test/,demo/",
     firebase: {
       apiKey: "AIzaSyClIe3iqc-oyCbe9FNlzfVRb-m5Scgv0VE",
       authDomain: "osk-dziennik.firebaseapp.com",

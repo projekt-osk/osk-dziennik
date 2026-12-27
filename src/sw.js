@@ -6,7 +6,7 @@ const CACHE = PREFIX + BUILD;
 const SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
 const XLSX = "{{XLSX}}"; // biblioteka Excel (kopia zapasowa) – w cache, żeby „Pobierz kopię” działało bez internetu
 const PLIKI = [/*PLIKI*/].concat([SDK + "firebase-app.js", SDK + "firebase-auth.js", SDK + "firebase-firestore.js", XLSX]);
-const POMIN = "{{POMIN}}"; // ścieżki innej wersji (test) pod tym samym adresem – nie obsługujemy
+const POMIN = "{{POMIN}}"; // ścieżki innych wersji (test, demo – po przecinku) pod tym samym adresem – nie obsługujemy
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const swoje = url.origin === self.location.origin;
-  if (swoje && POMIN && url.pathname.startsWith(new URL(POMIN, self.registration.scope).pathname)) return;
+  if (swoje && POMIN && POMIN.split(",").some((p) => url.pathname.startsWith(new URL(p, self.registration.scope).pathname))) return;
   const sdk = url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
   const fonty = url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com";
   const xlsx = req.url === XLSX;

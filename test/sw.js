@@ -1,12 +1,12 @@
 // Service worker OSK (test) – cache plików aplikacji, praca bez sieci.
 // Nowa wersja (inny BUILD) instaluje się w tle przy otwarciu i obowiązuje od kolejnego otwarcia aplikacji.
-const BUILD = "F-2026.12.18-10";
+const BUILD = "F-2026.12.27-1";
 const PREFIX = "osk-test-";
 const CACHE = PREFIX + BUILD;
 const SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
 const XLSX = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; // biblioteka Excel (kopia zapasowa) – w cache, żeby „Pobierz kopię” działało bez internetu
 const PLIKI = ["./","./index.html","./konfig.js","./manifest.webmanifest","./style.css","./jadro.js","./baza.js","./widoki-karta.js","./widoki-ekrany.js","./tydzien-pdf.js","./tryb-generator.js","./wiadomosci-arkusz.js","./kopia.js","./zdarzenia.js","./firebase.js","./icon.svg","./icon-180.png","./icon-192.png","./icon-512.png","./przyklad.js"].concat([SDK + "firebase-app.js", SDK + "firebase-auth.js", SDK + "firebase-firestore.js", XLSX]);
-const POMIN = ""; // ścieżki innej wersji (test) pod tym samym adresem – nie obsługujemy
+const POMIN = ""; // ścieżki innych wersji (test, demo – po przecinku) pod tym samym adresem – nie obsługujemy
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const swoje = url.origin === self.location.origin;
-  if (swoje && POMIN && url.pathname.startsWith(new URL(POMIN, self.registration.scope).pathname)) return;
+  if (swoje && POMIN && POMIN.split(",").some((p) => url.pathname.startsWith(new URL(p, self.registration.scope).pathname))) return;
   const sdk = url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
   const fonty = url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com";
   const xlsx = req.url === XLSX;

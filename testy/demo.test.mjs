@@ -112,3 +112,8 @@ await przypadek("motyw: przełącznik na każdym ekranie, pamiętany, nie kasuje
   await zakladka("kursanci"); await klik('[data-act="newK"]'); await strona().fill("#nk-im", "Ewa"); await klik(".motyw");
   assert.equal(await strona().inputValue("#nk-im"), "Ewa"); assert.match(await mot(), /^light,light/);
 });
+await przypadek("P-048: „Wyjeżdżone u mnie” bez godzin u innego instruktora", async () => {
+  await wczytaj("2026-12-22T09:00");
+  const r = await strona().evaluate(() => { const k = Object.values(S.K).find((x) => x.kategoria === "dorywczy"), a = uMnie(k), s = saldo(k); k.jazdy_inni = [...(k.jazdy_inni || []), { id: 99, h: 6 }]; const b = uMnie(k), t = daneHtml(k); return { a, b, d: saldo(k) - s, t }; });
+  assert.equal(r.a, r.b); assert.equal(r.d, 6); assert.match(r.t, /u innego instruktora \d+ h · razem/);
+});

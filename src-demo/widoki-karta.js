@@ -36,7 +36,7 @@ function daneHtml(k){
   const s=saldo(k),p=wPlanie(k),js=jOf(k.id),L=lekcje(k),nx=L.next;
   const fut=js.filter(j=>otwSt(j.status)),past=js.filter(j=>j.status==="odbyta").reverse(),odw=js.filter(j=>j.status==="odwołana");
   let hero;
-  if(k.kategoria==="dorywczy")hero=`<div class="lbl">Wyjeżdżone u mnie</div><div class="hero-n num">${s} <small>h</small></div>`;
+  if(k.kategoria==="dorywczy")hero=`<div class="lbl">Wyjeżdżone u mnie</div><div class="hero-n num">${uMnie(k)} <small>h</small></div>${uInnych(k)?`<div class="small muted num">u innego instruktora ${uInnych(k)} h · razem ${s} h</div>`:""}`;
   else hero=`<div class="row" style="align-items:flex-end;justify-content:space-between"><div><div class="lbl">Kurs kat. B</div><div class="hero-n num">${Math.min(s,30)} <small>/ 30 h</small></div></div><div class="small muted num" style="text-align:right">pozostało <b style="color:var(--fg)">${Math.max(0,30-s)} h</b>${p?`<br>w planie ${p} h`:""}${k.status==="ukonczony"?`<br>dodatkowe ${dodat(k)} h`:""}</div></div><div style="margin-top:10px">${barHtml(k,true)}</div>`;
   if(nx)hero+=`<button class="next" data-act="openJ" data-id="${nx.id}"><span class="lbl">${nx.data<today()?"Niezamknięta jazda":nx.data===today()?"Dzisiejsza jazda":"Najbliższa jazda"}</span><b>${DNI[dow(nx.data)]} ${fd(nx.data)} · ${t2s(nx.od)}–${t2s(nx.od+nx.h*60)}</b><span class="small muted">${nx.h} h · ${nx.rodzaj}</span></button>`;
   let h=`<section class="card">${hero}</section>`;

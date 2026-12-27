@@ -16,8 +16,8 @@ const smsLin=(j,i,n)=>`${n>1?(i+1)+". ":""}${fd(j.data)} (${DPEL[dow(j.data)]}),
 function smsTxt(id){const l=smsJazdy(id);if(!l.length)return "";
   const lin=l.map((j,i)=>smsLin(j,i,l.length)).join("\n");
   const np=potwOf(id).length,dz=np?DODAT_ZD(l.length>1,np):"";
-  return l.length===1?`Cześć, proponuję kolejną jazdę:\n\n${lin}${dz?"\n\n"+dz:""}\n\nDaj proszę znać ASAP, czy termin Ci odpowiada.`
-    :`Cześć, proponuję kolejne jazdy:\n\n${lin}\n\nŁącznie ${hs(sumH(l))}h.${dz?" "+dz:""} Daj proszę znać ASAP, czy wszystkie terminy Ci odpowiadają.`}
+  return l.length===1?`Cześć, proponuję kolejną jazdę:\n\n${lin}${dz?"\n\n"+dz:""}\n\nDaj proszę znać jak najszybciej, czy termin Ci odpowiada.`
+    :`Cześć, proponuję kolejne jazdy:\n\n${lin}\n\nŁącznie ${hs(sumH(l))}h.${dz?" "+dz:""} Daj proszę znać jak najszybciej, czy wszystkie terminy Ci odpowiadają.`}
 // P-033 pkt 1: SMS z umówionymi jazdami (status „zaplanowana”, od teraz; bez „czeka” i odwołanych)
 const jUmowione=id=>jOf(id).filter(j=>j.status==="zaplanowana"&&(j.data>today()||(j.data===today()&&j.od>nowMin())));
 function smsUTxt(id){const l=jUmowione(id);if(!l.length)return "";

@@ -111,7 +111,7 @@ function kursanciHtml(){
     let side;
     if(k.status==="w_trakcie")side=`<span class="khours num">${s}<small> / 30 h</small></span>`;
     else if(k.status==="ukonczony")side=`<span class="khours num">+${dodat(k)}<small> h dod.</small></span>`;
-    else side=`<span class="khours num">${s}<small> h</small></span>`;
+    else side=`<span class="khours num">${uMnie(k)}<small> h</small></span>`;
     const sub=[n?`następna ${fdl(n.data)}, ${t2s(n.od)}${n.status==="propozycja"?" (propozycja)":n.status===CZEKA?" (czeka na kursanta)":""}`:"brak zaplanowanej jazdy",k.status==="w_trakcie"&&!k.dostepnosc?"brak dostępności":""].filter(Boolean).join(" · ");
     return `<button class="krow" data-act="openK" data-id="${k.id}"><span><span class="kname">${esc(k.imie||k.id)} <span class="kl">${esc(k.litery)}</span></span><br><span class="ksub">${sub}</span></span><span>${side}${dp?`<br><span class="kwarn">${dp} do poprawy</span>`:""}${nc?`<br><span class="kczk">czeka na odp.: ${nc}</span>`:""}</span>${k.status==="w_trakcie"?barHtml(k)+`<span class="kdays">${daysHtml(k)}</span>`:""}</button>`}).join("")+`</div></section>`;
   return h}

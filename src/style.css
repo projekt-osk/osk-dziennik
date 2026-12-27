@@ -416,3 +416,6 @@ body.los-on{overflow:hidden}
 /* P-045: rejestr OSK Kowalik (dane zleceniodawcy), druk właściwego rejestru */
 .rejf b.rejv{flex:1;font-weight:700}
 @media print{body.pr-rej.pr-kow main.wrap>.rejcard:not(.rejkow),body.pr-rej:not(.pr-kow) main.wrap>.rejkow{display:none!important}}
+/* P-049: przełącznik motywu w rogu nagłówka */
+:root{color-scheme:light dark}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+.motyw{flex:none;order:9;width:36px;height:44px;margin-right:-6px;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;padding:0;border-radius:10px}

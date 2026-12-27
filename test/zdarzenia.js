@@ -39,6 +39,7 @@ const A={
   platnosc(el){const d=S.draft;if(!d||d.rodzaj!=="dodatkowa")return;d.platnosc=el.dataset.v;  // P-033 pkt 4
     if(d.platnosc==="gotowka"){if(d.kwota==null||d.kwota===""){const p=kwotaPodp(d);if(p!=null)d.kwota=p}}else{delete d.kwota;delete d.kwotaRecz}
     platSync();updWarn()},
+  motyw(){motywUstaw(ciemny()?"light":"dark")},
   losToggle(){S.losOpen=true;losSync()},
   losClose(){S.losOpen=false;losSync()},
   losuj(){S.los=[losuj(LOS_G1),losuj(LOS_G2)];losSync()},
@@ -160,7 +161,7 @@ function winMut(ctx,fn){
 function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t[String(d)]||[]).slice();if(w[0]===0&&w[1]===1440)t[String(d)]=[w];else{l.push(w);l.sort((a,b)=>a[0]-b[0]);const m=[];for(const x of l){const p=m[m.length-1];if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else m.push([x[0],x[1]])}t[String(d)]=m}})}  // P-023 pkt 1
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
-const PV_OK=new Set(["tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
+const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
 const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};
@@ -248,7 +249,12 @@ addEventListener("online",netBar);addEventListener("offline",netBar);addEventLis
 const dbWznow=()=>{if(S.user&&S.err&&navigator.onLine!==false)dbStart()};
 addEventListener("online",dbWznow);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dbWznow()});
+// Motyw: zmiana ustawienia urządzenia i wydruk/PDF zawsze na jasno
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",motywOdswiez);
+let motPrzed;addEventListener("beforeprint",()=>{motPrzed=document.documentElement.dataset.theme||"";document.documentElement.dataset.theme="light"});
+addEventListener("afterprint",()=>{if(motPrzed===undefined)return;if(motPrzed)document.documentElement.dataset.theme=motPrzed;else delete document.documentElement.dataset.theme;motPrzed=undefined});
 (async function boot(){
+  motywOdswiez();
   render();
   const fb=window.oskFb||await new Promise(r=>{addEventListener("osk-fb",()=>r(window.oskFb),{once:true});setTimeout(()=>r(window.oskFb||null),20000)});
   if(!fb){S.err="nie udało się wczytać Firebase";render();return}

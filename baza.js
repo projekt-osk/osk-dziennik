@@ -38,7 +38,7 @@ function bumpMeta(field,n){const m=clone(S.META||{});m.nastepne_id=m.nastepne_id
 const PG_ST=["zaplanowana","odbyta"];
 function pgKursant(k){const id=k.id,js=jOf(id).filter(isKurs);
   return{id,etykieta:lab(id),kategoria:k.kategoria,status:k.status,
-    godziny:{saldo:saldo(k),zaplanowane:sumH(js.filter(j=>j.status==="zaplanowana")),czeka:sumH(js.filter(j=>j.status===CZEKA)),limit:k.kategoria==="staly"?30:null,dodatkowe:k.status==="ukonczony"?dodat(k):0},
+    godziny:{saldo:saldo(k),zaplanowane:sumH(js.filter(j=>j.status==="zaplanowana")),czeka:sumH(js.filter(j=>j.status===CZEKA)),limit:k.kategoria==="staly"?30:null,dodatkowe:k.status==="ukonczony"?dodat(k):0,...(uInnych(k)?{inni:uInnych(k)}:{})}, // P-048: inni = godziny u innych instruktorów (w saldzie)
     doPoprawy:doPop(k).map(n=>(n+" "+(skill(n)?.nazwa||"")).trim()),uwagi:k.uwagi||"",dostepnosc:k.dostepnosc||null,
     wyjatki:(k.wyjatki||[]).map(e=>({od:e.od,do:e.do,okna:e.okna||[]}))}}
 function pgJazda(j){const doM=j.do!=null?+j.do:+j.od+j.h*60;

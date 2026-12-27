@@ -249,10 +249,6 @@ addEventListener("online",netBar);addEventListener("offline",netBar);addEventLis
 const dbWznow=()=>{if(S.user&&S.err&&navigator.onLine!==false)dbStart()};
 addEventListener("online",dbWznow);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dbWznow()});
-// Motyw: zmiana ustawienia urządzenia i wydruk/PDF zawsze na jasno
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",motywOdswiez);
-let motPrzed;addEventListener("beforeprint",()=>{motPrzed=document.documentElement.dataset.theme||"";document.documentElement.dataset.theme="light"});
-addEventListener("afterprint",()=>{if(motPrzed===undefined)return;if(motPrzed)document.documentElement.dataset.theme=motPrzed;else delete document.documentElement.dataset.theme;motPrzed=undefined});
 (async function boot(){
   motywOdswiez();
   render();

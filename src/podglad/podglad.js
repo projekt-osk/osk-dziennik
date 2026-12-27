@@ -104,10 +104,10 @@ function loginHtml(){return `<section class="card"><h3>Logowanie</h3><p class="s
   <div class="row"><button class="btn pri" type="submit">Zaloguj</button></div></form></section>`}
 function render(){const top=document.getElementById("topbar"),v=document.getElementById("view");if(!top||!v)return;
   if(S.pgUser===undefined){v.innerHTML=`<div class="empty">Wczytuję…</div>`;return}
-  if(!S.pgUser){top.innerHTML=`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik</span></div>`;v.innerHTML=loginHtml();return}
+  if(!S.pgUser){top.innerHTML=`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik</span></div>`;top.insertAdjacentHTML("beforeend",motywBtn());v.innerHTML=loginHtml();return}
   const k=S.view==="karta"&&S.K[S.pk];
   top.innerHTML=(k?`<button class="iconbtn" data-act="tab" data-v="kursanci" aria-label="Wróć do listy kursantów">‹</button><div class="tt"><h1>${esc(k.etykieta)}</h1><span class="sub">${esc(KAT[k.kategoria]||"")}</span></div>`
-    :`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik · tylko odczyt</span></div>`)+`<button class="iconbtn txt" data-act="wyloguj">Wyloguj</button>`;
+    :`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik · tylko odczyt</span></div>`)+`<button class="iconbtn txt" data-act="wyloguj">Wyloguj</button>`+motywBtn();
   let h=`<div class="seg pgnav noprint" role="tablist">${[["tydzien","Tydzień"],["kursanci","Kursanci"],["rejestr","Rejestr"]].map(([x,t])=>`<button data-act="tab" data-v="${x}" aria-pressed="${S.view===x||(x==="kursanci"&&S.view==="karta")}">${t}</button>`).join("")}</div>`;
   if(S.pgErr)h+=`<div class="banner" role="alert">${esc(S.pgErr)}</div>`;
   else if(!S.pgGot.j||!S.pgGot.k)h+=`<div class="empty">Wczytuję dane…</div>`;
@@ -119,6 +119,7 @@ function render(){const top=document.getElementById("topbar"),v=document.getElem
   v.innerHTML=h}
 
 const PA={
+  motyw(){motywUstaw(ciemny()?"light":"dark")}, // P-049
   tab(el){S.view=el.dataset.v;S.pj=null;render();window.scrollTo(0,0)},
   pk(el){S.pk=el.dataset.id;S.view="karta";render();window.scrollTo(0,0)},
   pj(el){S.pj=S.pj===el.dataset.id?null:el.dataset.id;render();document.querySelector(".pgdet")?.scrollIntoView({block:"nearest"})},
@@ -146,4 +147,4 @@ function start(){const fb=window.pgFb;
       un.push(fb.listen("pg_kursanci",docs=>{const m={};docs.forEach(d=>m[d.id]=Object.assign({},d,{osk_kowalik:true}));S.K=m;S.pgGot.k=true;render()},fail))}
     render()})}
 if(window.pgFb)start();else addEventListener("pg-fb",start,{once:true});
-render();
+motywOdswiez();render();

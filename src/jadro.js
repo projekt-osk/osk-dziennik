@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.12.27-2"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.27-3"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
@@ -153,3 +153,16 @@ function weekMin(mon){
     if(n===0&&ostrzTydz(k,mon))r.push({k,n,need,brak:!k.dostepnosc})}
   return r}
 
+/* ============================================================ motyw (wspólny: aplikacja i podglad/) */
+// P-049: motyw jasny/ciemny – przycisk w rogu; bez wyboru obowiązuje ustawienie urządzenia. Zapamiętany tylko na tym urządzeniu.
+const ciemny=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const MOT_IC={s:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',k:'<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/>'};
+function motywBtn(){const c=ciemny(),o=c?"Włącz tryb jasny":"Włącz tryb ciemny";
+  return `<button class="motyw" data-act="motyw" aria-label="${o}" title="${o}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c?MOT_IC.s:MOT_IC.k}</svg></button>`}
+function motywUstaw(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("osk-motyw",t)}catch(e){}motywOdswiez()}
+function motywOdswiez(){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=ciemny()?"#0D1117":"#F4F5F7";
+  const b=document.querySelector(".motyw");if(b)b.outerHTML=motywBtn()}  // bez render(), żeby nie skasować wpisywanego tekstu
+// Motyw: zmiana ustawienia urządzenia i wydruk/PDF zawsze na jasno
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",motywOdswiez);
+let motPrzed;addEventListener("beforeprint",()=>{motPrzed=document.documentElement.dataset.theme||"";document.documentElement.dataset.theme="light"});
+addEventListener("afterprint",()=>{if(motPrzed===undefined)return;if(motPrzed)document.documentElement.dataset.theme=motPrzed;else delete document.documentElement.dataset.theme;motPrzed=undefined});

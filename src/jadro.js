@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.12.30-2"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.30-3"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
@@ -60,7 +60,7 @@ const pl=(n,a,b,c)=>{const m10=n%10,m100=n%100;return n+" "+(n===1?a:(m10>=2&&m1
 const ileJazd=n=>pl(n,"jazda","jazdy","jazd"),ileProp=n=>pl(n,"propozycja","propozycje","propozycji");
 const rodzajeDla=k=>!k?RODZAJE:k.kategoria==="OL"?["OL"]:k.kategoria==="OK"?["OK"]:["kurs","dodatkowa"]; // P-044: OK jak OL; BUG-004: rodzaj zgodny z kategorią
 const hs=h=>String(h).replace(".",","); // godziny na ekranie, w SMS i PDF z przecinkiem (1,5 h)
-const ulH=v=>{const x=parseFloat(String(v??"").replace(",","."));return isFinite(x)?Math.max(0,Math.min(30,Math.round(x*2)/2)):0}; // P-050: godziny wpisane ręcznie, 0–30, co pół
+const ulH=v=>{const x=parseFloat(String(v??"").replace(",","."));return isFinite(x)?Math.max(0,Math.min(30,Math.round(x*4)/4)):0}; // P-050: godziny wpisane ręcznie, 0–30, co 15 min (0,25 h)
 const sumH=a=>a.reduce((s,j)=>s+j.h,0);
 const innych=k=>sumH((k&&k.jazdy_inni)||[]); // P-032: godziny z innym instruktorem (wpisy k.jazdy_inni)
 const przedH=k=>(k.saldo_przed||0)+innych(k); // godziny sprzed 2.11 + z innym instruktorem (do salda 30 h)

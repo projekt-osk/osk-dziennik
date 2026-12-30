@@ -101,7 +101,7 @@ function drawSheet(){
   const d=S.draft,s=document.getElementById("sheet");if(!d){s.hidden=true;return}
   const orig=d.id?S.J[d.id]:null,ks=kList().filter(k=>k.aktywny||k.id===d.kursant);
   const grp=(t,f)=>{const l=ks.filter(f);return l.length?`<optgroup label="${t}">${l.map(k=>`<option value="${k.id}"${k.id===d.kursant?" selected":""}>${esc(lab(k.id))}${k.status==="w_trakcie"?` · ${hs(saldo(k))} h`:""}</option>`).join("")}</optgroup>`:""};
-  const rh=d.hr!=null||!CZASY.includes(d.h); // P-050: czas wpisany ręcznie (połówki)
+  const rh=d.hr!=null||!CZASY.includes(d.h); // P-050: czas wpisany ręcznie (co 15 min)
   let h=`<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="sec-h"><h2 id="sh-t">${d.id?"Jazda · "+esc(lab(d.kursant)):"Nowa jazda"}</h2><button class="btn ghost sm" data-act="closeSheet" aria-label="Zamknij">✕</button></div>`;
   if(orig){h+=`<div class="row">`;
@@ -115,7 +115,7 @@ function drawSheet(){
    <label class="field full"><span class="lbl">Kursant</span><select id="d-k" data-sh="kursant"><option value="">— wybierz —</option>${grp("W trakcie kursu",k=>k.status==="w_trakcie")}${grp("Ukończony kurs",k=>k.status==="ukonczony")}${grp("OL",k=>k.status==="OL")}${grp("OK",k=>k.status==="OK")}</select></label>
    <label class="field"><span class="lbl">Data</span><input type="date" id="d-d" value="${d.data}" data-sh="data"></label>
    <label class="field"><span class="lbl">Początek</span><select id="d-od" data-sh="od">${tOpts(d.od,300,1380)}</select></label>
-   <div class="field"><label class="lbl" for="d-h">Czas</label><select id="d-h" data-sh="h">${CZASY.map(n=>`<option value="${n}"${!rh&&d.h===n?" selected":""}>${hs(n)} h</option>`).join("")}<option value="r"${rh?" selected":""}>wpisz ręcznie…</option></select><input type="text" inputmode="decimal" id="d-hr" data-sh="hr" value="${rh?esc(d.hr??hs(d.h)):""}" placeholder="np. 1,5" aria-label="Czas jazdy w godzinach" autocomplete="off" style="margin-top:6px"${rh?"":" hidden"}></div>
+   <div class="field"><label class="lbl" for="d-h">Czas</label><select id="d-h" data-sh="h">${CZASY.map(n=>`<option value="${n}"${!rh&&d.h===n?" selected":""}>${hs(n)} h</option>`).join("")}<option value="r"${rh?" selected":""}>wpisz ręcznie…</option></select><input type="text" inputmode="decimal" id="d-hr" data-sh="hr" value="${rh?esc(d.hr??hs(d.h)):""}" placeholder="np. 1,25" aria-label="Czas jazdy w godzinach" autocomplete="off" style="margin-top:6px"${rh?"":" hidden"}></div>
    <div class="field"><span class="lbl">Koniec</span><div id="d-end" style="padding-top:9px;font-family:var(--f-head);font-weight:600;font-size:17px">${konTxt(d)}</div></div>
    <label class="field"><span class="lbl">Rodzaj</span><select id="d-r" data-sh="rodzaj">${rodzajOpts(d)}</select></label>
    <label class="field"><span class="lbl">Status</span><select id="d-s" data-sh="status">${STATUSY_J.map(r=>`<option${r===d.status?" selected":""}>${r}</option>`).join("")}</select></label>
@@ -132,13 +132,13 @@ function platSync(){const d=S.draft;if(!d)return;
   if(d.rodzaj!=="dodatkowa"){delete d.platnosc;delete d.kwota;delete d.kwotaRecz}else if(!d.platnosc)d.platnosc="przelew";
   const b=document.getElementById("d-pay");if(b)b.innerHTML=platHtml(d)}
 const CZASY=[1,1.5,2,2.5,3];
-// P-050: czas jazdy z listy CZASY albo wpisany ręcznie (co pół godziny); d.hr = tekst z pola ręcznego
-const czasOk=h=>h>=0.5&&h<=11&&h*2===Math.round(h*2);
+// P-050: czas jazdy z listy CZASY albo wpisany ręcznie (co 15 min); d.hr = tekst z pola ręcznego
+const czasOk=h=>h>=0.25&&h<=11&&h*4===Math.round(h*4);
 const konTxt=d=>!czasOk(d.h)?"–":+d.od+d.h*60>1440?"po północy":t2s(d.od+d.h*60);
 function czasSync(){const d=S.draft;if(d.rodzaj==="dodatkowa"){if(d.platnosc==="gotowka"&&!d.kwotaRecz){const p=czasOk(d.h)?kwotaPodp(d):null;if(p!=null)d.kwota=p}platSync()}updWarn()}
 // BUG-019: bez daty / godziny nie zapisujemy; BUG-027: jazda nie może kończyć się po północy
 function draftErr(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data||"")||isNaN(pISO(d.data).getTime()))return "Podaj datę jazdy";
-  if(!czasOk(d.h))return "Czas jazdy: wpisz od 0,5 do 11 h, co pół godziny, np. 1,5";
+  if(!czasOk(d.h))return "Czas jazdy: wpisz od 0,25 do 11 h, co 15 min, np. 1,25 (15 min = 0,25)";
   if(d.od===""||d.od==null||isNaN(+d.od))return "Podaj godzinę początku i czas jazdy";
   if(+d.od+d.h*60>1440)return "Jazda kończyłaby się po północy – zmień początek albo czas";
   if(d.rodzaj==="dodatkowa"&&d.platnosc==="gotowka"){const q=String(d.kwota??"").trim();if(q!==""&&!/^\d+([.,]\d{1,2})?$/.test(q))return "Kwota: wpisz liczbę, np. 120 lub 120,50"}

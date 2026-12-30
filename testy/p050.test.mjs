@@ -58,11 +58,35 @@ await przypadek("P-050: generator domyka kurs z połówką i nie przekracza 30 h
   const w = await strona().evaluate(() => {
     const wyn = {}, tydz = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [String(i), i < 5 ? [[360, 1200]] : []]));
     const wzor = clone(S.K.ID_001); S.J = {};
-    for (const rem of [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4.5, 6.5]) {
+    for (const rem of [0.25, 0.5, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4.5, 6.25, 6.5]) {
       S.K = { ID_001: { ...clone(wzor), aktywny: true, kategoria: "staly", status: "w_trakcie", saldo_przed: 30 - rem, jazdy_inni: [], dostepnosc: tydz, wyjatki: [] } };
       wyn[rem] = generuj("2026-12-07", "2026-12-20").created.map((j) => j.h);
     }
     return wyn;
   });
   for (const [rem, l] of Object.entries(w)) assert.equal(l.reduce((a, b) => a + b, 0), +rem, `zostało ${rem}: ${JSON.stringify(l)}`);
+});
+
+await przypadek("P-050: ćwiartki – czas 1,25 h i godziny kursanta (wcześniej, inny instruktor, na start)", async () => {
+  await start({ data: "2026-11-25T10:00" });
+  await zakladka("kursanci");
+  await klik('[data-act="newK"]');
+  await wpisz("#nk-im", "Ola"); await wpisz("#nk-lit", "Te"); await wpisz("#nk-h", "7.25");
+  await klik('[data-act="saveNewK"]');
+  const id = Object.values(stanSerwera().kursanci).find((x) => x.imie === "Ola").id;
+  assert.equal(saldo(id), 7.25);
+  await klik('[data-act="ktab"][data-v="dane"]');
+  await klik('[data-act="toggleKset"]');
+  await wpisz("#kwcz", "6.75"); await klik('[data-act="wczSave"]'); await klik('[data-act="wczSave"]');
+  assert.equal(saldo(id), 6.75);
+  await wpisz("#iih", "1.25"); await klik('[data-act="iiSave"]');
+  assert.equal(saldo(id), 8);
+  await klik('.iconbtn.pri[data-act="newJ"]');
+  await wpisz("#d-d", "2026-11-28"); await wybierz("#d-od", 615);
+  await wybierz("#d-h", "r"); await wpisz("#d-hr", "1,3"); assert.equal(await strona().isDisabled("#d-save"), true);
+  await wpisz("#d-hr", "1,25"); assert.equal(await tekst("#d-end"), "11:30");
+  await wybierz("#d-s", "odbyta"); await klik("#d-save");
+  const j = Object.values(stanSerwera().jazdy).find((x) => x.kursant === id);
+  assert.deepEqual([j.h, j.do], [1.25, 690]);
+  assert.match(await tekst(".hero-n"), /^9,25/);
 });

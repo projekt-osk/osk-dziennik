@@ -121,7 +121,7 @@ function generuj(from,to){
   const ord=()=>studs.slice().sort(mix?((a,b)=>mix[a.id]-mix[b.id]):((a,b)=>hrs(a)-hrs(b)||rnd[a.id]-rnd[b.id]));
   const dayL=d=>all.filter(j=>j.data===d);
   const has=(k,d)=>all.some(j=>j.kursant===k.id&&j.data===d);
-  function durs(k,d){const rem=30-hrs(k);if(rem<=0)return[];if(rem<2||rem===2.5)return[rem];const b=before(k,d); // P-050: końcówka z połówką (1,5 / 2,5 h) jedną jazdą
+  function durs(k,d){const rem=30-hrs(k);if(rem<=0)return[];if(rem<2||rem>2&&rem<3)return[rem];const b=before(k,d); // P-050: niepełna końcówka (np. 1,5 / 2,25 h) jedną jazdą
     let o=[2,3].filter(x=>rem-x>=0&&(rem-x===0||rem-x>1)&&(x<3||b>=8));if(rem===3&&b>=8)o=[3];return o}
   function tryDay(d,L,ext){
     const day=dayL(d),fixed=day.filter(j=>j.fixed),mov=[...day.filter(j=>!j.fixed),L];

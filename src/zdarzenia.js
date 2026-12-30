@@ -25,8 +25,8 @@ const A={
   kopiujU(el){const id=el.dataset.k,t=smsUTxt(id);if(!t)return;kopiujTekst(t,"smsu-"+id,()=>{S.copiedU=id+"|"+t;render();toast("Skopiowano – wklej w SMS do kursanta")})},
   wczSave(){if(pvBlok())return;const k=S.K[S.kid];if(!k)return;  // P-033 pkt 2: 1. dotknięcie = „Na pewno zmienić?”, 2. w ciągu 4 s zapisuje
     const x=parseFloat(String(document.getElementById("kwcz")?.value??"").replace(",","."));
-    if(!isFinite(x)||x<0||x>30){toast("Podaj liczbę godzin od 0 do 30 (także połówki)");return}
-    const v=Math.round(x*2)/2;
+    if(!isFinite(x)||x<0||x>30){toast("Podaj liczbę godzin od 0 do 30 (co 15 min, czyli 0,25)");return}
+    const v=Math.round(x*4)/4;
     if(v===wczOf(k)){S.wczArm=false;S.wczVal=null;render();toast("Bez zmian");return}
     if(S.wczArm&&v!==S.wczVal){clearTimeout(A._wczT);S.wczArm=false;S.wczVal=v;render();return}  // BUG-033: zmiana wartości rozbraja potwierdzenie
     if(!S.wczArm){S.wczArm=true;S.wczVal=v;render();clearTimeout(A._wczT);A._wczT=setTimeout(()=>{S.wczArm=false;render()},4000);return}
@@ -51,8 +51,8 @@ const A={
   iiCancel(){S.iiEd=null;render()},
   iiDel(el){const k=S.K[S.kid],id=parseInt(el.dataset.id,10);if(S.iiArm!==id){S.iiArm=id;render();return}
     S.iiArm=null;if(S.iiEd===id)S.iiEd=null;saveK(k,c=>{c.jazdy_inni=(c.jazdy_inni||[]).filter(x=>x.id!==id)});syncStatus(k.id);toast(`Usunięto wpis · saldo ${hs(saldo(S.K[k.id]))} h`)},
-  iiSave(){if(pvBlok())return;const k=S.K[S.kid],g=i=>document.getElementById(i),v=Math.round((parseFloat(String(g("iih")?.value||"").replace(",","."))||0)*2)/2,dt=g("iid")?.value||"",nt=(g("iin")?.value||"").trim();
-    if(!(v>=0.5&&v<=30)){toast("Wpisz liczbę godzin od 0,5 do 30 (co pół godziny)");return}
+  iiSave(){if(pvBlok())return;const k=S.K[S.kid],g=i=>document.getElementById(i),v=Math.round((parseFloat(String(g("iih")?.value||"").replace(",","."))||0)*4)/4,dt=g("iid")?.value||"",nt=(g("iin")?.value||"").trim();
+    if(!(v>=0.25&&v<=30)){toast("Wpisz liczbę godzin od 0,25 do 30 (co 15 min)");return}
     const ed=S.iiEd;S.iiEd=null;S.iiArm=null;
     saveK(k,c=>{const a=c.jazdy_inni=(c.jazdy_inni||[]).slice(),w={h:v};if(dt)w.data=dt;if(nt)w.notatka=nt;
       const x=ed&&a.findIndex(y=>y.id===ed);if(ed&&x>=0)a[x]={id:ed,...w};else a.push({id:Math.max(0,...a.map(y=>y.id||0))+1,...w})});
@@ -171,7 +171,7 @@ document.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.in==="q"){S.q=el.value;render()}
   if(el.dataset.in==="tq"){S.tq=el.value;render()}
   if(el.dataset.in==="rtxt"){S.restTxt=el.value;const b=document.querySelector("[data-act=kopiaGo]");if(b)b.disabled=!kopiaSlowoOk(el.value)}  // przywracanie: przycisk aktywny po wpisaniu słowa, bez przerysowania (fokus)
-  if(el.dataset.in==="wcz"&&S.wczArm){const x=parseFloat(String(el.value).replace(",","."));if(!(Math.round(x*2)/2===S.wczVal)){  // BUG-033: edycja pola zdejmuje „Na pewno zmienić?” bez przerysowania (fokus)
+  if(el.dataset.in==="wcz"&&S.wczArm){const x=parseFloat(String(el.value).replace(",","."));if(!(Math.round(x*4)/4===S.wczVal)){  // BUG-033: edycja pola zdejmuje „Na pewno zmienić?” bez przerysowania (fokus)
     clearTimeout(A._wczT);S.wczArm=false;S.wczVal=null;const b=document.querySelector("[data-act=wczSave]");if(b){b.classList.remove("warnb");b.textContent="Zapisz godziny"}}}
   if(el.dataset.sh==="uwagi"&&S.draft){S.draft.uwagi=el.value}
   if(el.dataset.sh==="hr"&&S.draft){S.draft.hr=el.value;S.draft.h=/^\s*\d+([.,]\d+)?\s*$/.test(el.value)?parseFloat(el.value.replace(",",".")):0;czasSync()}});

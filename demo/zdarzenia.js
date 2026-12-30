@@ -158,7 +158,15 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   const now=e.timeStamp||performance.now();if(e.detail>1||(e.detail===1&&now-lastTap.t<450&&Math.abs(e.clientX-lastTap.x)<40&&Math.abs(e.clientY-lastTap.y)<40))return;
   lastTap={t:now,x:e.clientX,y:e.clientY};
   f(el,e)}});
+// P-053: komentarz do ✕ – w pamięci od razu, do bazy 0,5 s po ostatnim znaku (bez przerysowania w trakcie pisania)
+let komP=null,komT=0;
+function komWpisz(p){const k=S.K[p.kid],l=k&&(k.oznaczenia||{})[p.nr],i=l?l.findIndex(x=>x[0]===p.jid&&x[1]==="X"):-1;if(i<0)return null;
+  const c=clone(k),t=p.txt.trim();c.oznaczenia[p.nr][i]=t?[p.jid,"X",t]:[p.jid,"X"];return S.K[p.kid]=c}
+function komZapisz(){clearTimeout(komT);const p=komP;komP=null;if(!p||pvOn())return;const c=komWpisz(p);if(c)put("kursanci",c.id,c)}
+addEventListener("pagehide",komZapisz);document.addEventListener("visibilitychange",()=>{if(document.hidden)komZapisz()});
 document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.in==="tkom"){const p={kid:S.kid,jid:S.tj,nr:el.dataset.nr,txt:el.value};if(komP&&(komP.nr!==p.nr||komP.jid!==p.jid||komP.kid!==p.kid))komZapisz();
+    komP=p;komWpisz(p);clearTimeout(komT);komT=setTimeout(komZapisz,500);return}
   if(el.dataset.in==="q"){S.q=el.value;render()}
   if(el.dataset.in==="tq"){S.tq=el.value;render()}
   if(el.dataset.in==="rtxt"){S.restTxt=el.value;const b=document.querySelector("[data-act=kopiaGo]");if(b)b.disabled=!kopiaSlowoOk(el.value)}  // przywracanie: przycisk aktywny po wpisaniu słowa, bez przerysowania (fokus)
@@ -203,7 +211,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="dlogin")return;e.preven
   const m=document.getElementById("dl-mail").value.trim(),h=document.getElementById("dl-haslo").value;S.loginMail=m;S.loginErr=null;S.loginBusy=true;render();
   S.db.loginMail(m,h).then(()=>{S.loginBusy=false;S.loginMail="";render()},er=>{const c=String(er&&er.code||"");S.loginBusy=false;
     S.loginErr=/invalid|wrong-password|user-not-found/.test(c)?"Nieprawidłowy e-mail lub hasło.":c.includes("user-disabled")?"To konto jest wyłączone.":c.includes("too-many")?"Zbyt wiele prób – spróbuj za kilka minut.":c.includes("network")?"Brak połączenia z internetem.":c.includes("operation-not-allowed")?"Logowanie e-mailem nie jest włączone w Firebase (Authentication → Sign-in method).":"Nie udało się zalogować ("+c+").";render()})});
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(S.pending)render()},0)});
+document.addEventListener("focusout",e=>{setTimeout(()=>{if(S.pending)render()},e.target.dataset?.in==="tkom"?250:0)}); // P-053: po komentarzu chwila, żeby nie zgubić kliknięcia w kolejny przycisk
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.draft)closeSheet()});
 
 /* ============================================================ start */

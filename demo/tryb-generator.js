@@ -25,8 +25,11 @@ function trybHtml(k){
   const cur=nr=>(oz[nr]||[]).find(x=>x[0]===j.id)?.[1]||"";
   const order={};Object.values(S.J).forEach(x=>order[x.id]=key(x));
   const hist=nr=>(oz[nr]||[]).filter(x=>x[0]!==j.id&&S.J[x[0]]&&S.J[x[0]].status!=="odwołana").sort((a,b)=>(order[a[0]]||"").localeCompare(order[b[0]]||"")).slice(-6);
+  // P-053: komentarz do ✕ = 3. element oznaczenia [jazda,"X","tekst"]; w „Do poprawy” komentarze z wcześniejszych jazd od ostatniego ✓
+  const komPop=nr=>{const l=(oz[nr]||[]).filter(x=>x[0]!==j.id&&S.J[x[0]]&&S.J[x[0]].status!=="odwołana"&&order[x[0]]<order[j.id]).sort((a,b)=>order[a[0]].localeCompare(order[b[0]]));
+    return l.slice(l.map(x=>x[1]).lastIndexOf("V")+1).filter(x=>x[2]).slice(-3).reverse()};
   const nMarked=U.filter(u=>cur(u.nr)).length;
-  if(!S.tf)S.tf=dp.length?"pop":"cw";
+  if(!S.tf)S.tf="cw"; // P-053: zawsze start od „Ćwiczenia”
   let h=`<section class="block tj-head"><label class="field"><span class="lbl">Jazda</span><select id="tj-sel" data-ch="tj">${opts.map(o=>optHtml(o,j.id)).join("")}</select></label>
     <div class="row small muted" style="margin-top:6px"><span>${hs(j.h)} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}</span><span>·</span><span>${j.status==="odbyta"?"✓ odbyta":j.status}</span><span>·</span><span>zaznaczono ${nMarked}</span></div></section>`;
   // umiejętności
@@ -48,8 +51,10 @@ function trybHtml(k){
     if(!q&&S.tf!=="pop"&&S.tf!=="mark"&&g!==lastG){h+=`<div class="sg" style="--gc:var(${GRP[g]})">${esc(GRUPY[g]||"Grupa "+g)}</div>`;lastG=g}
     const c=cur(u.nr),hs=hist(u.nr);
     h+=`<div class="sr${lm[u.nr]==="X"?" bad":""}" style="--gc:var(${GRP[g]})"><div class="sn"><span class="nr">${u.nr}</span> ${esc(u.nazwa)}${hs.length?`<span class="hist" aria-label="Poprzednie oznaczenia">${hs.map(x=>`<i class="${x[1]==="V"?"v":"x"}"></i>`).join("")}</span>`:""}</div>
-      <button class="mb v${c==="V"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="V" aria-pressed="${c==="V"}" aria-label="${u.nr} ćwiczone">✓</button><button class="mb x${c==="X"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="X" aria-pressed="${c==="X"}" aria-label="${u.nr} błąd">✕</button></div>`});
-  h+=`</div><p class="hint">✓ ćwiczone · ✕ błąd do poprawy. Ponowne dotknięcie usuwa oznaczenie. Kropki po prawej od nazwy to poprzednie jazdy.</p></section>`;
+      <button class="mb v${c==="V"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="V" aria-pressed="${c==="V"}" aria-label="${u.nr} ćwiczone">✓</button><button class="mb x${c==="X"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="X" aria-pressed="${c==="X"}" aria-label="${u.nr} błąd">✕</button>${
+      S.tf==="pop"&&!q?komPop(u.nr).map(x=>`<div class="kom"><b class="num">${fd(S.J[x[0]].data)}</b> ${esc(x[2])}</div>`).join(""):""}${
+      c==="X"?`<textarea class="komt" id="kom-${u.nr}" rows="2" maxlength="300" data-defer data-in="tkom" data-nr="${u.nr}" placeholder="Komentarz: co poprawić (opcjonalnie)" aria-label="Komentarz do ${u.nr}"${pvOn()?" disabled":""}>${esc((oz[u.nr]||[]).find(x=>x[0]===j.id)?.[2]||"")}</textarea>`:""}</div>`});
+  h+=`</div><p class="hint">✓ ćwiczone · ✕ błąd do poprawy (można dopisać komentarz – na kolejnej jeździe jest w „Do poprawy”). Ponowne dotknięcie usuwa oznaczenie razem z komentarzem. Kropki po prawej od nazwy to poprzednie jazdy.</p></section>`;
   // miejsca
   const names=[...(S.META?.slowniki?.miejsca||[])];Object.keys(k.miejsca||{}).forEach(n=>{if(!names.includes(n))names.push(n)});
   h+=`<section class="block"><div class="block-h"><h2>Miejsca na tej jeździe</h2></div><div class="tgl">${names.map(n=>{const ids=(k.miejsca||{})[n]||[],on=ids.includes(j.id);return `<button class="tg${on?" on":""}" data-act="tplace" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}<small>${ids.length}×</small></button>`}).join("")}</div></section>`;

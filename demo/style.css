@@ -448,3 +448,6 @@ body.los-on{overflow:hidden}
 :root{color-scheme:light dark}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
 .motyw{flex:none;order:9;width:36px;height:44px;margin-right:-6px;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;padding:0;border-radius:10px}
 .sh-karta{margin:4px 0 10px;flex-wrap:nowrap}
+.sr .kom,.sr .komt{grid-column:1/-1}
+.kom{font-size:15px;line-height:1.35;color:var(--fg);background:var(--sunk);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.komt{min-height:0;font-size:16px}

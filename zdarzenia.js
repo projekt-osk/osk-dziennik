@@ -4,7 +4,7 @@
 const A={
   tab(el){S.view=el.dataset.v;S.wtOd=null;if(S.view==="grafik"&&!S.day)S.scrollGrid=true;S.addWin=null;S.addEx=null;try{localStorage.setItem("osk-b-view",S.view==="karta"?"kursanci":S.view)}catch(e){}render();window.scrollTo(0,0)},
   filter(el){S.filter=el.dataset.v;S.q="";try{localStorage.setItem("osk-filter",S.filter)}catch(e){}render()},
-  openK(el){S.kid=el.dataset.id;S.iiEd=null;S.iiArm=null;S.showSmsU=false;S.wczArm=false;S.wczVal=null;S.mj=null;S.showPast=false;S.showKset=false;S.showDost=false;S.view="karta";S.ktab=el.dataset.tab||"dane";S.tj=el.dataset.j||null;S.tq="";S.tf=null;if(S.ktab==="umiej")S.scrollSk=true;S.addWin=null;S.addEx=null;render();window.scrollTo(0,0)},
+  openK(el){if(S.draft)closeSheet();S.kid=el.dataset.id;S.iiEd=null;S.iiArm=null;S.showSmsU=false;S.wczArm=false;S.wczVal=null;S.mj=null;S.showPast=false;S.showKset=false;S.showDost=false;S.view="karta";S.ktab=el.dataset.tab||"dane";S.tj=el.dataset.j||null;S.tq="";S.tf=null;if(S.ktab==="umiej")S.scrollSk=true;S.addWin=null;S.addEx=null;render();window.scrollTo(0,0)},
   back(){S.view="kursanci";render()},
   ktab(el){S.ktab=el.dataset.v;window.scrollTo(0,0);S.addWin=null;S.addEx=null;if(S.ktab==="umiej")S.scrollSk=true;render()},
   newK(){S.newK={kat:"staly",lit:"",h:0,kow:true};render();setTimeout(()=>document.getElementById("nk-im")?.focus(),0)},

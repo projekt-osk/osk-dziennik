@@ -104,6 +104,8 @@ function drawSheet(){
   const rh=d.hr!=null||!CZASY.includes(d.h); // P-050: czas wpisany ręcznie (co 15 min)
   let h=`<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="sec-h"><h2 id="sh-t">${d.id?"Jazda · "+esc(lab(d.kursant)):"Nowa jazda"}</h2><button class="btn ghost sm" data-act="closeSheet" aria-label="Zamknij">✕</button></div>`;
+  if(orig&&S.K[orig.kursant]){const tj=lekcje(S.K[orig.kursant]).opts.some(o=>o.id===orig.id);  // P-052: karta z tej jazdy prosto z arkusza (propozycje i odwołane nie mają Trybu jazdy)
+    h+=`<div class="row sh-karta">${tj?`<button class="btn pri grow" data-act="openK" data-id="${orig.kursant}" data-tab="tryb" data-j="${orig.id}">${IC_PLAY} Tryb jazdy · ${fd(orig.data)}</button>`:""}<button class="btn${tj?"":" grow"}" data-act="openK" data-id="${orig.kursant}">Karta</button></div>`}
   if(orig){h+=`<div class="row">`;
     if(orig.status!=="odbyta")h+=`<button class="btn okb" data-act="quick" data-s="odbyta">✓ Odbyta</button>`;
     if(orig.status==="propozycja")h+=`<button class="btn" data-act="quick" data-s="${CZEKA}">Zatwierdź – wyślę kursantowi</button>`;

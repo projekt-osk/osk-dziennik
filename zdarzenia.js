@@ -167,7 +167,15 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   const now=e.timeStamp||performance.now();if(e.detail>1||(e.detail===1&&now-lastTap.t<450&&Math.abs(e.clientX-lastTap.x)<40&&Math.abs(e.clientY-lastTap.y)<40))return;
   lastTap={t:now,x:e.clientX,y:e.clientY};
   if(pvOn()&&!PV_OK.has(el.dataset.act)){toast(PV_MSG);return}f(el,e)}});
+// P-053: komentarz do ✕ – w pamięci od razu, do bazy 0,5 s po ostatnim znaku (bez przerysowania w trakcie pisania)
+let komP=null,komT=0;
+function komWpisz(p){const k=S.K[p.kid],l=k&&(k.oznaczenia||{})[p.nr],i=l?l.findIndex(x=>x[0]===p.jid&&x[1]==="X"):-1;if(i<0)return null;
+  const c=clone(k),t=p.txt.trim();c.oznaczenia[p.nr][i]=t?[p.jid,"X",t]:[p.jid,"X"];return S.K[p.kid]=c}
+function komZapisz(){clearTimeout(komT);const p=komP;komP=null;if(!p||pvOn())return;const c=komWpisz(p);if(c)put("kursanci",c.id,c)}
+addEventListener("pagehide",komZapisz);document.addEventListener("visibilitychange",()=>{if(document.hidden)komZapisz()});
 document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.in==="tkom"){const p={kid:S.kid,jid:S.tj,nr:el.dataset.nr,txt:el.value};if(komP&&(komP.nr!==p.nr||komP.jid!==p.jid||komP.kid!==p.kid))komZapisz();
+    komP=p;komWpisz(p);clearTimeout(komT);komT=setTimeout(komZapisz,500);return}
   if(el.dataset.in==="q"){S.q=el.value;render()}
   if(el.dataset.in==="tq"){S.tq=el.value;render()}
   if(el.dataset.in==="rtxt"){S.restTxt=el.value;const b=document.querySelector("[data-act=kopiaGo]");if(b)b.disabled=!kopiaSlowoOk(el.value)}  // przywracanie: przycisk aktywny po wpisaniu słowa, bez przerysowania (fokus)
@@ -213,7 +221,7 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "kow":if(k)saveK(k,c=>{if(el.checked)c.osk_kowalik=true;else delete c.osk_kowalik});break;  // P-045  // P-044: zapamiętaj wpisane pola przed render
     case "ex-typ":{S.addEx.typ=el.value;S.addEx.od=document.getElementById("ex-od").value;const dd=document.getElementById("ex-do");if(dd)S.addEx.do=dd.value;S.addEx.pow=document.getElementById("ex-pow").value;render();break}
   }});
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(S.pending)render()},0)});
+document.addEventListener("focusout",e=>{setTimeout(()=>{if(S.pending)render()},e.target.dataset?.in==="tkom"?250:0)}); // P-053: po komentarzu chwila, żeby nie zgubić kliknięcia w kolejny przycisk
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.draft)closeSheet()});
 
 /* ============================================================ start */

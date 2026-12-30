@@ -21,8 +21,9 @@ function trybHtml(k){
     if(opts.length)return `<section class="card"><p style="margin:0 0 10px">${brakBiezTxt()}</p><label class="field"><span class="lbl">Jazda</span><select id="tj-sel" data-ch="tj"><option value="">— wybierz jazdę —</option>${opts.map(o=>optHtml(o,null)).join("")}</select></label></section>`;
     const pr=jOf(k.id).some(j=>j.status==="propozycja");
     return `<div class="card empty">${pr?"Kursant ma tylko niezatwierdzone propozycje. Zatwierdź jazdę w grafiku, żeby otworzyć Tryb jazdy.":"Kursant nie ma jeszcze żadnej jazdy w grafiku. Dodaj jazdę przyciskiem + na górze."}</div>`}
-  const j=S.J[S.tj],U=S.META?.slowniki?.umiejetnosci||[],lm=lastMarks(k),dp=doPop(k),oz=k.oznaczenia||{};
+  const j=S.J[S.tj],lm=lastMarks(k),dp=doPop(k),oz=k.oznaczenia||{};
   const cur=nr=>(oz[nr]||[]).find(x=>x[0]===j.id)?.[1]||"";
+  const U=(S.META?.slowniki?.umiejetnosci||[]).filter(u=>!UKRYTE.has(u.nr)||cur(u.nr)||dp.includes(u.nr));
   const order={};Object.values(S.J).forEach(x=>order[x.id]=key(x));
   const hist=nr=>(oz[nr]||[]).filter(x=>x[0]!==j.id&&S.J[x[0]]&&S.J[x[0]].status!=="odwołana").sort((a,b)=>(order[a[0]]||"").localeCompare(order[b[0]]||"")).slice(-6);
   // P-053: komentarz do ✕ = 3. element oznaczenia [jazda,"X","tekst"]; w „Do poprawy” komentarze z wcześniejszych jazd od ostatniego ✓
@@ -46,9 +47,11 @@ function trybHtml(k){
     <div class="seg" role="group" style="margin-top:8px">${F.map(([v,t])=>`<button data-act="tf" data-v="${v}" aria-pressed="${!q&&S.tf===v}">${t}</button>`).join("")}</div>
     <div class="slist">`;
   if(!list.length)h+=`<p class="hint" style="padding:10px 2px">${q?"Nic nie pasuje do wyszukiwania.":S.tf==="pop"?"Brak umiejętności do poprawy.":S.tf==="mark"?"Na tej jeździe nic jeszcze nie zaznaczono.":"Brak pozycji."}</p>`;
-  let lastG="";
+  let lastG="",zw=false;
   list.forEach(u=>{const g=u.nr.split(".")[0];
-    if(!q&&S.tf!=="pop"&&S.tf!=="mark"&&g!==lastG){h+=`<div class="sg" style="--gc:var(${GRP[g]})">${esc(GRUPY[g]||"Grupa "+g)}</div>`;lastG=g}
+    if(!q&&S.tf!=="pop"&&S.tf!=="mark"&&g!==lastG){zw=sgZw(g);const lg=list.filter(x=>x.nr.split(".")[0]===g),zn=lg.filter(x=>cur(x.nr)).length;
+      h+=`<button class="sg" style="--gc:var(${GRP[g]})" data-act="sgTog" data-g="${g}" aria-expanded="${!zw}"><span>${esc(GRUPY[g]||"Grupa "+g)}</span><small>${zw?lg.length+(zn?` · zaznaczono ${zn}`:""):""}</small><i class="sgs" aria-hidden="true"></i></button>`;lastG=g}
+    if(zw)return;
     const c=cur(u.nr),hs=hist(u.nr);
     h+=`<div class="sr${lm[u.nr]==="X"?" bad":""}" style="--gc:var(${GRP[g]})"><div class="sn"><span class="nr">${u.nr}</span> ${esc(u.nazwa)}${hs.length?`<span class="hist" aria-label="Poprzednie oznaczenia">${hs.map(x=>`<i class="${x[1]==="V"?"v":"x"}"></i>`).join("")}</span>`:""}</div>
       <button class="mb v${c==="V"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="V" aria-pressed="${c==="V"}" aria-label="${u.nr} ćwiczone">✓</button><button class="mb x${c==="X"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="X" aria-pressed="${c==="X"}" aria-label="${u.nr} błąd">✕</button>${
@@ -70,6 +73,9 @@ function histHtml(k){
   h+=`<div class="two"><section class="card"><h3>Miejsca</h3><table class="mini">${names.map(n=>{const ids=(k.miejsca||{})[n]||[];return `<tr class="${ids.length?"":"todo"}"><td>${esc(n)}</td><td class="r num">${ids.length||"–"}</td><td class="r num small">${ids.map(id=>S.J[id]?fd(S.J[id].data):"").filter(Boolean).slice(-3).join(", ")}</td></tr>`}).join("")}</table></section>
     <section class="card"><h3>Teoria</h3><table class="mini">${T.map(x=>{const on=(k.teoria||{})[x];return `<tr class="${on?"":"todo"}"><td class="ic">${on?"✓":"○"}</td><td>${esc(x)}</td><td class="r num small">${on&&(k.teoriaJ||{})[x]&&S.J[(k.teoriaJ||{})[x]]?fd(S.J[(k.teoriaJ||{})[x]].data):""}</td></tr>`}).join("")}</table></section></div>`;
   return h}
+// P-061: zwijanie kategorii w „Ćwiczenia” i „Obserwacje” (osobno); domyślnie zwinięte tylko 3 · Jezdnie; stan do zamknięcia aplikacji
+const SG_ZW=new Set(["3"]);
+const sgZw=g=>S.sgz?.[S.tf+g]??SG_ZW.has(g);
 const GRUPY={1:"1 · Technika jazdy",2:"2 · Miejsca szczególne",3:"3 · Jezdnie",4:"4 · Skrzyżowania",5:"5 · Manewry",6:"6 · Parkowanie",7:"7 · Plac i inne"};
 
 /* ---------------------------------------------------------- generator propozycji */

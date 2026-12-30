@@ -82,6 +82,7 @@ const A={
     if(v>0){if(!was){const n=new Date();S.pvD=addD(realToday(),1);S.pvT=Math.floor((n.getHours()*60+n.getMinutes())/15)*15}}
     else S.pvT=null;
     S.week=null;S.day=null;S.tj=null;S.mj=null;render()},
+  sgTog(el){const g=el.dataset.g;S.sgz={...S.sgz,[S.tf+g]:!sgZw(g)};render()},  // P-061
   tf(el){S.tf=el.dataset.v;S.tq="";render()},
   tmark(el){const k=S.K[S.kid],nr=el.dataset.nr,v=el.dataset.v,jid=S.tj;if(!k||!jid)return;saveK(k,c=>{c.oznaczenia=c.oznaczenia||{};const l=(c.oznaczenia[nr]||[]).filter(x=>x[0]!==jid);const was=((k.oznaczenia||{})[nr]||[]).find(x=>x[0]===jid)?.[1];if(was!==v)l.push([jid,v]);if(l.length)c.oznaczenia[nr]=l;else delete c.oznaczenia[nr]})},
   tplace(el){const k=S.K[S.kid],n=el.dataset.n,j=S.tj;if(!j)return;saveK(k,c=>{c.miejsca=c.miejsca||{};const l=c.miejsca[n]||[];c.miejsca[n]=l.includes(j)?l.filter(x=>x!==j):[...l,j]})},
@@ -160,7 +161,7 @@ function winMut(ctx,fn){
 function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t[String(d)]||[]).slice();if(w[0]===0&&w[1]===1440)t[String(d)]=[w];else{l.push(w);l.sort((a,b)=>a[0]-b[0]);const m=[];for(const x of l){const p=m[m.length-1];if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else m.push([x[0],x[1]])}t[String(d)]=m}})}  // P-023 pkt 1
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
-const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
+const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","sgTog","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
 const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","nk-mnie","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};

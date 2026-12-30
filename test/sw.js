@@ -1,6 +1,6 @@
 // Service worker OSK (test) – cache plików aplikacji, praca bez sieci.
 // Nowa wersja (inny BUILD) instaluje się w tle przy otwarciu i obowiązuje od kolejnego otwarcia aplikacji.
-const BUILD = "F-2026.12.30-7";
+const BUILD = "F-2026.12.30-8";
 const PREFIX = "osk-test-";
 const CACHE = PREFIX + BUILD;
 const SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
@@ -31,6 +31,9 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   const swoje = url.origin === self.location.origin;
   if (swoje && POMIN && POMIN.split(",").some((p) => url.pathname.startsWith(new URL(p, self.registration.scope).pathname))) return;
+  // P-056: podgląd przełożonej zawsze z sieci (strona i jej pliki) – inaczej w przeglądarce instruktora zostawała stara wersja
+  const pg = new URL("podglad/", self.registration.scope).href;
+  if (req.url.startsWith(pg) || (req.mode !== "navigate" && req.referrer.startsWith(pg))) return;
   const sdk = url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
   const fonty = url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com";
   const xlsx = req.url === XLSX;

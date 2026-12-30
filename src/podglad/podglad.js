@@ -102,9 +102,10 @@ function loginHtml(){return `<section class="card"><h3>Logowanie</h3><p class="s
   <form id="pglogin" class="grid2" style="margin-top:10px" autocomplete="on"><label class="field"><span class="lbl">E-mail</span><input type="email" id="pg-mail" autocomplete="username" required></label>
   <label class="field"><span class="lbl">Hasło</span><input type="password" id="pg-pass" autocomplete="current-password" required></label>
   <div class="row"><button class="btn pri" type="submit">Zaloguj</button></div></form></section>`}
+const pgWer=()=>`<p class="pgver num noprint">wersja ${esc(BUILD)}</p>`; // P-056
 function render(){const top=document.getElementById("topbar"),v=document.getElementById("view");if(!top||!v)return;
   if(S.pgUser===undefined){v.innerHTML=`<div class="empty">Wczytuję…</div>`;return}
-  if(!S.pgUser){top.innerHTML=`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik</span></div>`;top.insertAdjacentHTML("beforeend",motywBtn());v.innerHTML=loginHtml();return}
+  if(!S.pgUser){top.innerHTML=`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik</span></div>`;top.insertAdjacentHTML("beforeend",motywBtn());v.innerHTML=loginHtml()+pgWer();return}
   const k=S.view==="karta"&&S.K[S.pk];
   top.innerHTML=(k?`<button class="iconbtn" data-act="tab" data-v="kursanci" aria-label="Wróć do listy kursantów">‹</button><div class="tt"><h1>${esc(k.etykieta)}</h1><span class="sub">${esc(KAT[k.kategoria]||"")}</span></div>`
     :`<div class="tt"><h1>Podgląd</h1><span class="sub">OSK Kowalik · tylko odczyt</span></div>`)+`<button class="iconbtn txt" data-act="wyloguj">Wyloguj</button>`+motywBtn();
@@ -116,7 +117,7 @@ function render(){const top=document.getElementById("topbar"),v=document.getElem
   else if(k)h+=pgKartaHtml(k);
   else h+=pgKursanciHtml();
   if(window.pgFb&&window.pgFb.srodowisko==="test")h+=`<section class="card noprint" style="margin-top:16px"><h3>Test reguł (tylko wersja testowa)</h3><button class="btn" data-act="testBlokad">Sprawdź blokady</button>${S.tb?`<ul class="small">${S.tb.map(([n,ok])=>`<li>${ok?"✔":"✘ BŁĄD"} – ${esc(n)}</li>`).join("")}</ul><p class="small"><b>${S.tb.every(x=>x[1])?"Wszystko OK – reguły działają.":"Coś nie tak – zgłoś Pawłowi."}</b></p>`:""}</section>`;
-  v.innerHTML=h}
+  v.innerHTML=h+pgWer()}
 
 const PA={
   motyw(){motywUstaw(ciemny()?"light":"dark")}, // P-049

@@ -40,7 +40,7 @@ await przypadek("P-053: komentarz do ✕ w ćwiczeniu i obserwacji → kolejna j
   await tryb("J_0802"); await klik(X(c1, "V")); await tryb("J_0803"); await klik('[data-act="tf"][data-v="pop"]');
   assert.deepEqual(await strona().locator(".kom").allInnerTexts(), ["20.11 nie patrzy w lusterko"]);
 });
-await przypadek("P-053: szybkie wyjście z karty, wyczyszczenie, odznaczenie; przełożona bez komentarzy", async () => {
+await przypadek("P-053: szybkie wyjście z karty, wyczyszczenie, odznaczenie; kursant spoza OSK Kowalik nie trafia do podglądu", async () => {
   const [c1] = await przygotuj();
   await tryb("J_0802"); await klik(X(c1)); await strona().fill(pole(c1), "szybko"); await zakladka("dzis"); await pauza(700);
   assert.deepEqual(ozn()[c1], [["J_0802", "X", "szybko"]]);

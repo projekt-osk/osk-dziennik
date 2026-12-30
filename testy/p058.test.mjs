@@ -1,4 +1,4 @@
-// P-058: godziny wcześniejsze nowego kursanta domyślnie u innego instruktora; stały→OK/OL zmienia rodzaj jazd.
+// P-058: godziny wcześniejsze nowego kursanta domyślnie u innego instruktora; stały→OK zostawia jazdy „kurs” (celowo).
 import assert from "node:assert/strict";
 import { przypadek, start, zakladka, klik, wpisz, wybierz, stanSerwera, saldo, strona, tekst, pauza, zrzut } from "./srodowisko.mjs";
 const nowy = async (im, kat, h, mnie) => {
@@ -23,7 +23,7 @@ await przypadek("P-058: nowy kursant – godziny bez zaznaczenia i z zaznaczenie
   k = await nowy("Iza", "staly", "30"); assert.equal(k.status, "ukonczony");
   k = await nowy("Zoe", "OL", "0"); assert.ok(!("jazdy_inni" in k)); assert.equal(k.saldo_przed, 0);
 });
-await przypadek("P-058: stały→OK zmienia „kurs” na „OK” (dodatkowa bez zmian), saldo to samo, przełożona widzi OK", async () => {
+await przypadek("P-058: stały→OK – jazdy zostają „kurs” (decyzja instruktora), saldo to samo", async () => {
   await start({ data: "2026-12-30T10:00", ekran: "telefon" });
   await strona().evaluate(() => {
     const j = (id, data, rodzaj, status) => { S.J[id] = { id, data, od: 480, do: 600, h: 2, kursant: "ID_002", rodzaj, status, uwagi: "" }; put("jazdy", id, S.J[id]); };
@@ -33,8 +33,6 @@ await przypadek("P-058: stały→OK zmienia „kurs” na „OK” (dodatkowa be
   await zakladka("kursanci"); await klik('[data-act="openK"][data-id="ID_002"]'); await klik('[data-act="toggleKset"]');
   const s0 = saldo("ID_002"); await wybierz('[data-ch="kst"]', "OK"); await pauza(1500);
   const s = stanSerwera();
-  assert.equal(s.jazdy.J_0951.rodzaj, "OK"); assert.equal(s.jazdy.J_0952.rodzaj, "OK"); assert.equal(s.jazdy.J_0953.rodzaj, "dodatkowa");
-  assert.equal(s.pg_jazdy.J_0951.rodzaj, "OK"); assert.equal(saldo("ID_002"), s0); assert.equal(s.kursanci.ID_002.kategoria, "OK");
-  assert.ok(!Object.values(s.jazdy).some((j) => j.kursant === "ID_002" && j.rodzaj === "kurs"));
-  assert.ok(Object.values(s.jazdy).some((j) => j.kursant !== "ID_002" && j.rodzaj === "kurs"), "inni bez zmian");
+  assert.equal(s.jazdy.J_0951.rodzaj, "kurs"); assert.equal(s.jazdy.J_0952.rodzaj, "kurs"); assert.equal(s.jazdy.J_0953.rodzaj, "dodatkowa");
+  assert.equal(s.pg_jazdy.J_0951.rodzaj, "kurs"); assert.equal(saldo("ID_002"), s0); assert.equal(s.kursanci.ID_002.kategoria, "OK");
 });

@@ -1,4 +1,4 @@
-// P-050: jazdy i godziny z połówkami – lista czasu 1/2/3 h + wpis ręczny, kursant z 7,5 h na start, generator z niepełną końcówką.
+// P-050: jazdy i godziny z połówkami – lista czasu 1/1,5/2/2,5/3 h + wpis ręczny, kursant z 7,5 h na start, generator z niepełną końcówką.
 import assert from "node:assert/strict";
 import { przypadek, start, zakladka, klik, wpisz, wybierz, stanSerwera, saldo, strona, tekst, zrzut } from "./srodowisko.mjs";
 
@@ -25,7 +25,11 @@ await przypadek("P-050: nowy kursant z 7,5 h i jazda 1,5 h – zapis, saldo, edy
   assert.deepEqual([j.h, j.od, j.do], [1.5, 600, 690]);
   // edycja: pole ręczne z wartością, zmiana statusu bez zmiany czasu, potem 2 h z listy
   await strona().evaluate((id) => openSheet(clone(S.J[id])), j.id);
-  assert.equal(await strona().inputValue("#d-hr"), "1,5");
+  assert.equal(await strona().inputValue("#d-h"), "1.5");
+  assert.equal(await strona().isVisible("#d-hr"), false);
+  await wybierz("#d-h", 2.5); assert.equal(await tekst("#d-end"), "12:30");
+  await wybierz("#d-h", "r"); await wpisz("#d-hr", "3,5"); assert.equal(await tekst("#d-end"), "13:30");
+  await wybierz("#d-h", 1.5); assert.equal(await tekst("#d-end"), "11:30");
   await klik('[data-act="quick"][data-s="odbyta"]');
   assert.equal(saldo(k.id), 9);
   assert.match(await tekst(".hero-n"), /^9 /);

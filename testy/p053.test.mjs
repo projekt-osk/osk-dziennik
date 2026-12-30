@@ -10,7 +10,7 @@ const przygotuj = async () => {
     saveK(S.K.ID_001, (c) => { c.oznaczenia = {}; });
   });
   await pauza(400);
-  const nr = await strona().evaluate(() => ["cwiczenia", "obserwacje"].flatMap((s) => S.META.slowniki.umiejetnosci.filter((u) => u.sekcja === s).slice(0, 2).map((u) => u.nr)));
+  const nr = await strona().evaluate(() => ["cwiczenia", "obserwacje"].flatMap((s) => S.META.slowniki.umiejetnosci.filter((u) => u.sekcja === s && !UKRYTE.has(u.nr)).slice(0, 2).map((u) => u.nr)));
   return nr; // [cw1, cw2, ob1, ob2]
 };
 const tryb = (id) => strona().evaluate((i) => (document.activeElement?.blur(), A.openK({ dataset: { id: "ID_001", tab: "tryb", j: i } })), id);

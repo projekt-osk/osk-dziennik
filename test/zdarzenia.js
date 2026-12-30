@@ -15,8 +15,9 @@ const A={
     if(!lit){toast("Wpisz dwie pierwsze litery nazwiska");return}
     const pf=d.kat==="OL"?"OL":d.kat==="OK"?"OK":"ID",pre=pf+"_",n=nextNum(pre,pf);const id=pre+String(n).padStart(3,"0");
     const teoria={};(S.META?.slowniki?.teoria||[]).forEach(t=>teoria[t]=false);const miejsca={};(S.META?.slowniki?.miejsca||[]).forEach(m=>miejsca[m]=[]);
-    const k={id,imie:im.charAt(0).toUpperCase()+im.slice(1),litery:lit.charAt(0).toUpperCase()+lit.slice(1).toLowerCase(),kategoria:d.kat,status:d.kat==="OL"?"OL":d.kat==="OK"?"OK":(hh>=30?"ukonczony":"w_trakcie"),aktywny:true,saldo_przed:hh,dodatkowe_przed:0,dostepnosc:null,wyjatki:[],preferencje:"",oznaczenia:{},miejsca,teoria,uwagi:""};
+    const k={id,imie:im.charAt(0).toUpperCase()+im.slice(1),litery:lit.charAt(0).toUpperCase()+lit.slice(1).toLowerCase(),kategoria:d.kat,status:d.kat==="OL"?"OL":d.kat==="OK"?"OK":(hh>=30?"ukonczony":"w_trakcie"),aktywny:true,saldo_przed:d.mnie?hh:0,dodatkowe_przed:0,dostepnosc:null,wyjatki:[],preferencje:"",oznaczenia:{},miejsca,teoria,uwagi:""};
     if(d.kow)k.osk_kowalik=true;  // P-045
+    if(hh&&!d.mnie)k.jazdy_inni=[{id:1,h:hh}];  // P-058: domyślnie godziny u innego instruktora
     S.K[id]=k;S.newK=null;put("kursanci",id,k);bumpMeta(pf,n);toast(`Dodano ${id}`);S.kid=id;S.view="karta";S.ktab="dost";render()},
   togglePast(){S.showPast=!S.showPast;render()},
   toggleDost(){S.showDost=!S.showDost;render()},
@@ -160,7 +161,7 @@ function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
 const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
-const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","ex-typ"]);
+const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","nk-mnie","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();
@@ -204,9 +205,9 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "klit":{const v=el.value.trim();if(k&&v&&v!==k.litery)saveK(k,c=>c.litery=v);break}
     case "woli3":if(k)saveK(k,c=>{if(el.checked)c.woli_3h=true;else delete c.woli_3h});break;
     case "kst":if(k&&el.value==="ukonczony"&&k.kategoria==="staly"&&saldo(k)<30){toast(`Status „ukończony kurs” liczy się z godzin – ${lab(k.id)} ma ${hs(saldo(k))} z 30 h.`);render();break}
-      if(k){const v=el.value,stara=k.kategoria,nowa=v==="OL"?"OL":v==="OK"?"OK":"staly",zOL=(stara==="OL"||stara==="OK")&&nowa==="staly";   // P-044: ID bez zmian; OL↔OK zmienia rodzaj jazd
+      if(k){const v=el.value,stara=k.kategoria,nowa=v==="OL"?"OL":v==="OK"?"OK":"staly",zOL=(stara==="OL"||stara==="OK")&&nowa==="staly";   // P-044: ID bez zmian; OL↔OK i stały→OL/OK (P-058) zmienia rodzaj jazd
       saveK(k,c=>{c.status=v;c.kategoria=nowa;if(zOL)c.zOL=true;if(nowa!=="staly")delete c.zOL});
-      if((stara==="OL"&&nowa==="OK")||(stara==="OK"&&nowa==="OL"))jOf(k.id).filter(j=>j.rodzaj===stara).forEach(j=>{const o=Object.assign({},j,{rodzaj:nowa});S.J[o.id]=o;put("jazdy",o.id,o)});
+      if(nowa!=="staly"&&nowa!==stara)jOf(k.id).filter(j=>j.rodzaj===(stara==="staly"?"kurs":stara)).forEach(j=>{const o=Object.assign({},j,{rodzaj:nowa});S.J[o.id]=o;put("jazdy",o.id,o)});
       if(zOL){S.showKset=true;toast(`Kursant stały – godziny ${stara} u Ciebie liczą się do 30 h. Godziny od poprzedniego instruktora dopisz w Ustawieniach kursanta.`)}else syncStatus(k.id)}break;
     case "theory":if(k)saveK(k,c=>{c.teoria=c.teoria||{};c.teoriaJ=c.teoriaJ||{};const t=el.dataset.t;c.teoria[t]=el.checked;if(el.checked){const b=biezaca(k);if(b)c.teoriaJ[t]=b.id}else delete c.teoriaJ[t]});break;
     case "mj":S.mj=el.value;render();break;
@@ -217,6 +218,7 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "g-od":S.genFrom=el.value;break;
     case "g-do":S.genTo=el.value;break;
     case "nk-kat":{const d=S.newK;const g=i=>document.getElementById(i);if(g("nk-im"))d.im=g("nk-im").value;if(g("nk-lit"))d.lit=g("nk-lit").value;if(g("nk-h"))d.h=g("nk-h").value;d.kat=el.value;if(!d.kowRecz)d.kow=d.kat!=="OL";render();break}  // P-045: domyślne OSK Kowalik wg kategorii, o ile nie zmienione ręcznie
+    case "nk-mnie":if(S.newK)S.newK.mnie=el.checked;break;  // P-058
     case "nk-kow":{const d=S.newK;if(d){d.kow=el.checked;d.kowRecz=true}break}
     case "kow":if(k)saveK(k,c=>{if(el.checked)c.osk_kowalik=true;else delete c.osk_kowalik});break;  // P-045  // P-044: zapamiętaj wpisane pola przed render
     case "ex-typ":{S.addEx.typ=el.value;S.addEx.od=document.getElementById("ex-od").value;const dd=document.getElementById("ex-do");if(dd)S.addEx.do=dd.value;S.addEx.pow=document.getElementById("ex-pow").value;render();break}

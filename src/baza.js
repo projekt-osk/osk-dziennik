@@ -36,10 +36,13 @@ function bumpMeta(field,n){const m=clone(S.META||{});m.nastepne_id=m.nastepne_id
 // Budowane w całości z S (pgZbuduj); pgSync zapisuje tylko różnice względem stanu z bazy (S.PG z nasłuchu), sila=true – wszystko.
 // Nie wchodzą do kopii zapasowej (kopia czyta tylko kursanci/jazdy/koszty/ustawienia).
 const PG_ST=["zaplanowana","odbyta"];
-function pgKursant(k){const id=k.id,js=jOf(id).filter(isKurs);
+// P-055: komentarze do ✕ przy umiejętnościach „Do poprawy” – jak w Trybie jazdy: od ostatniego ✓, najwyżej 3, od najnowszego
+function pgKom(k,nr){const l=((k.oznaczenia||{})[nr]||[]).filter(x=>S.J[x[0]]&&S.J[x[0]].status!=="odwołana").sort((a,b)=>key(S.J[a[0]]).localeCompare(key(S.J[b[0]])));
+  return l.slice(l.map(x=>x[1]).lastIndexOf("V")+1).filter(x=>x[2]).slice(-3).reverse().map(x=>({data:S.J[x[0]].data,txt:x[2]}))}
+function pgKursant(k){const id=k.id,js=jOf(id).filter(isKurs),um=n=>(n+" "+(skill(n)?.nazwa||"")).trim(),kom=doPop(k).flatMap(n=>pgKom(k,n).map(x=>({um:um(n),...x})));
   return{id,etykieta:lab(id),kategoria:k.kategoria,status:k.status,
     godziny:{saldo:saldo(k),zaplanowane:sumH(js.filter(j=>j.status==="zaplanowana")),czeka:sumH(js.filter(j=>j.status===CZEKA)),limit:k.kategoria==="staly"?30:null,dodatkowe:k.status==="ukonczony"?dodat(k):0,...(uInnych(k)?{inni:uInnych(k)}:{})}, // P-048: inni = godziny u innych instruktorów (w saldzie)
-    doPoprawy:doPop(k).map(n=>(n+" "+(skill(n)?.nazwa||"")).trim()),uwagi:k.uwagi||"",dostepnosc:k.dostepnosc||null,
+    doPoprawy:doPop(k).map(um),...(kom.length?{komentarze:kom}:{}),uwagi:k.uwagi||"",dostepnosc:k.dostepnosc||null,
     wyjatki:(k.wyjatki||[]).map(e=>({od:e.od,do:e.do,okna:e.okna||[]}))}}
 function pgJazda(j){const doM=j.do!=null?+j.do:+j.od+j.h*60;
   if(isKow(j.kursant))return{data:j.data,od:+j.od,do:doM,h:+j.h,status:j.status,rodzaj:j.rodzaj||"",kursant:j.kursant,etykieta:lab(j.kursant)};

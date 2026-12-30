@@ -27,16 +27,16 @@ function pgTydHtml(){const mon=S.week,T=tydDni(mon),TY=36,y=m=>((m-T.st)/60*TY).
       if(j.zajete)c+=`<div class="tyb zaj" style="${pos}"><b>zajęte</b><span>${t2s(j.od)}–${t2s(konJ(j))}</span></div>`;
       else c+=`<button class="tyb${j.status==="odbyta"?" odb":""}${S.pj===j.id?" sel":""}" data-act="pj" data-id="${esc(j.id)}" style="${pos}"><b>${esc(j.etykieta||etyk(j.kursant))}</b><span>${t2s(j.od)}–${t2s(konJ(j))}</span></button>`});
     g+=c+`</div>`});
-  g+=`<div class="tyr0">Suma h</div>`+dni.map(d=>`<div class="tyr num">${sumH(T.wj.filter(j=>j.data===d).map(j=>({h:hJ(j)})))||""}</div>`).join("");
+  g+=`<div class="tyr0">Suma h</div>`+dni.map(d=>`<div class="tyr num">${hs(sumH(T.wj.filter(j=>j.data===d).map(j=>({h:hJ(j)}))))||""}</div>`).join("");
   g+=`</div></div>`;
   if(pgWaski()){g=`<div class="pglist">`+dni.map(d=>{const L=T.wj.filter(j=>j.data===d&&!j.zajete).sort((a,b)=>a.od-b.od);
-      return `<div class="pgday${d===today()?" today":""}"><div class="pgday-h"><b>${DNI[dow(d)]} ${fd(d)}</b><span class="small muted num">${L.length?sumH(L.map(j=>({h:hJ(j)})))+" h":"brak jazd"}</span></div>`+
+      return `<div class="pgday${d===today()?" today":""}"><div class="pgday-h"><b>${DNI[dow(d)]} ${fd(d)}</b><span class="small muted num">${L.length?hs(sumH(L.map(j=>({h:hJ(j)}))))+" h":"brak jazd"}</span></div>`+
         L.map(j=>`<button class="pgli${j.status==="odbyta"?" odb":""}${S.pj===j.id?" sel":""}" data-act="pj" data-id="${esc(j.id)}"><span class="num">${t2s(j.od)}–${t2s(konJ(j))}</span><b>${esc(j.etykieta||etyk(j.kursant))}</b><span class="small muted">${hJ(j)} h${j.status==="odbyta"?" ✓":""}</span></button>`).join("")+`</div>`}).join("")+`</div>`}
   let det="";const j=S.pj&&S.J[S.pj];
   if(j&&!j.zajete)det=`<div class="pgdet" role="region" aria-label="Szczegóły jazdy"><div class="sec-h"><h3>${esc(j.etykieta||etyk(j.kursant))}</h3><button class="btn ghost sm" data-act="pjClose">Zamknij</button></div>
     <table class="mini"><tr><td>Data</td><td>${DNI[dow(j.data)]} ${fdy(j.data)}</td></tr><tr><td>Godziny</td><td class="num">${t2s(j.od)}–${t2s(konJ(j))} (${hJ(j)} h)</td></tr><tr><td>Rodzaj</td><td>${esc(j.rodzaj||"")}</td></tr><tr><td>Status</td><td>${pill(j.status)}</td></tr></table>
     ${S.K[j.kursant]?`<button class="btn sm" style="margin-top:8px" data-act="pk" data-id="${esc(j.kursant)}">Karta kursanta ›</button>`:""}</div>`;
-  return `<section class="card tyd"><div class="sec-h"><div><b>Tydzień ${fd(mon)} – ${fdy(T.sun)}</b><br><span class="small muted num">OSK Kowalik ${sumH(kow.map(j=>({h:hJ(j)})))} h (odbyte ${sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)})))} h)</span></div>
+  return `<section class="card tyd"><div class="sec-h"><div><b>Tydzień ${fd(mon)} – ${fdy(T.sun)}</b><br><span class="small muted num">OSK Kowalik ${hs(sumH(kow.map(j=>({h:hJ(j)}))))} h (odbyte ${hs(sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)}))))} h)</span></div>
     <div class="row noprint"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button>${mon!==monday(today())?`<button class="btn sm" data-act="tydNav" data-n="0" aria-label="Wróć do bieżącego tygodnia">Bieżący</button>`:""}<button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
     ${g}${det}
     <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="tydPdf">Pobierz PDF</button></div>
@@ -49,7 +49,7 @@ function pgTydCanvas(mon){const T=tydDni(mon),dni=T.D.filter((d,i)=>T.vis[i]);
   const fit=(t,w)=>{if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
   const M=60,LW=96,TW=W-2*M-LW,CW=TW/dni.length,kow=T.wj.filter(j=>!j.zajete);
   F(38,1);g.textAlign="left";g.fillText("Karta tygodnia "+fd(mon)+" – "+fdy(T.sun)+" · OSK Kowalik",M,56);
-  F(23);g.fillText(`OSK Kowalik ${sumH(kow.map(j=>({h:hJ(j)})))} h (odbyte ${sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)})))} h)`,M,104);
+  F(23);g.fillText(`OSK Kowalik ${hs(sumH(kow.map(j=>({h:hJ(j)}))))} h (odbyte ${hs(sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)}))))} h)`,M,104);
   const SH=40,HR=38,y0=130,gy=y0+HR,gh=H-M-SH-gy,TH=gh/((T.en-T.st)/60),yy=m=>gy+(m-T.st)/60*TH,x0=M+LW;
   F(21,1);g.textAlign="center";dni.forEach((d,i)=>g.fillText(DN[dow(d)]+" "+fd(d),x0+(i+.5)*CW,y0+HR/2));
   g.lineWidth=1;g.strokeStyle="#BBB";g.beginPath();for(let m=T.st;m<=T.en;m+=60){g.moveTo(M+LW-6,yy(m));g.lineTo(x0+TW,yy(m))}g.stroke();
@@ -63,23 +63,23 @@ function pgTydCanvas(mon){const T=tydDni(mon),dni=T.D.filter((d,i)=>T.vis[i]);
   g.strokeStyle="#000";g.lineWidth=1.5;g.beginPath();const yb=gy+gh,ys=yb+SH;
   [y0,gy,yb,ys].forEach(v=>{g.moveTo(M,v);g.lineTo(x0+TW,v)});g.moveTo(M,y0);g.lineTo(M,ys);for(let i=0;i<=dni.length;i++){g.moveTo(x0+i*CW,y0);g.lineTo(x0+i*CW,ys)}g.stroke();
   F(20,1);g.textAlign="center";g.fillText("Suma h",M+LW/2,ys-SH/2);
-  dni.forEach((d,i)=>{const sh=sumH(T.wj.filter(j=>j.data===d).map(j=>({h:hJ(j)})));F(22,1);if(sh)g.fillText(String(sh),x0+(i+.5)*CW,ys-SH/2)});
+  dni.forEach((d,i)=>{const sh=sumH(T.wj.filter(j=>j.data===d).map(j=>({h:hJ(j)})));F(22,1);if(sh)g.fillText(hs(sh),x0+(i+.5)*CW,ys-SH/2)});
   return c}
 
 /* ---------------------------------------------------------- kursanci */
 function pgBar(G){if(G.limit==null)return "";const d=Math.min(30,G.saldo),p=Math.min(30-d,G.zaplanowane),c=Math.min(30-d-p,G.czeka);let s="";
-  for(let i=0;i<30;i++)s+=`<span class="${i<d?"d":i<d+p?"p":i<d+p+c?"c":""}"></span>`;return `<div class="bar big" aria-label="${d} z 30 h, ${p} h zaplanowane, ${c} h czeka na potwierdzenie">${s}</div>`}
+  for(let i=0;i<30;i++)s+=`<span class="${i<d?"d":i<d+p?"p":i<d+p+c?"c":""}"></span>`;return `<div class="bar big" aria-label="${d} z 30 h, ${hs(p)} h zaplanowane, ${c} h czeka na potwierdzenie">${s}</div>`}
 const KAT={staly:"kurs kat. B",OK:"OK",OL:"OL"};
 const pgU=G=>Math.max(0,(G.saldo||0)-(G.inni||0)); // P-048: godziny u instruktora, bez godzin u innych
 function pgKursanciHtml(){const L=Object.values(S.K).sort((a,b)=>String(a.etykieta).localeCompare(String(b.etykieta),"pl"));
   if(!L.length)return `<section class="card"><p class="small muted">Brak kursantów OSK Kowalik w podglądzie.</p></section>`;
-  return `<section class="card"><div class="jl">${L.map(k=>{const G=k.godziny||{};return `<button class="krow pgk" data-act="pk" data-id="${esc(k.id)}"><b>${esc(k.etykieta)}</b><span class="small muted">${esc(KAT[k.kategoria]||k.kategoria||"")} · ${G.limit!=null?`${Math.min(30,G.saldo||0)} / 30 h`:`${pgU(G)} h`}${(k.doPoprawy||[]).length?` · do poprawy: ${k.doPoprawy.length}`:""}</span></button>`}).join("")}</div></section>`}
+  return `<section class="card"><div class="jl">${L.map(k=>{const G=k.godziny||{};return `<button class="krow pgk" data-act="pk" data-id="${esc(k.id)}"><b>${esc(k.etykieta)}</b><span class="small muted">${esc(KAT[k.kategoria]||k.kategoria||"")} · ${G.limit!=null?`${hs(Math.min(30,G.saldo||0))} / 30 h`:`${hs(pgU(G))} h`}${(k.doPoprawy||[]).length?` · do poprawy: ${k.doPoprawy.length}`:""}</span></button>`}).join("")}</div></section>`}
 function jRowPg(j){return `<div class="jrow pgj"><span class="when">${fdl(j.data)} <span class="muted small">${t2s(j.od)}–${t2s(konJ(j))}</span></span><span class="what">${hJ(j)} h${j.rodzaj&&j.rodzaj!=="kurs"?` · ${esc(j.rodzaj)}`:""}</span><span>${pill(j.status)}</span></div>`}
 function pgKartaHtml(k){const G=k.godziny||{},js=Object.values(S.J).filter(j=>j.kursant===k.id).sort(cmpJ);
   const fut=js.filter(j=>j.status==="zaplanowana"),past=js.filter(j=>j.status==="odbyta").reverse();
   let h=`<section class="card">`;
-  if(G.limit==null)h+=`<div class="lbl">Wyjeżdżone u instruktora</div><div class="hero-n num">${pgU(G)} <small>h</small></div>${G.inni?`<div class="small muted num">u innego instruktora ${G.inni} h · razem ${G.saldo||0} h</div>`:""}`;
-  else h+=`<div class="row" style="align-items:flex-end;justify-content:space-between"><div><div class="lbl">Kurs kat. B</div><div class="hero-n num">${Math.min(G.saldo||0,30)} <small>/ 30 h</small></div></div><div class="small muted num" style="text-align:right">pozostało <b style="color:var(--fg)">${Math.max(0,30-(G.saldo||0))} h</b>${G.zaplanowane?`<br>zaplanowane ${G.zaplanowane} h`:""}${G.czeka?`<br>czeka na potwierdzenie ${G.czeka} h`:""}${G.dodatkowe?`<br>dodatkowe ${G.dodatkowe} h`:""}</div></div><div style="margin-top:10px">${pgBar(G)}</div>`;
+  if(G.limit==null)h+=`<div class="lbl">Wyjeżdżone u instruktora</div><div class="hero-n num">${hs(pgU(G))} <small>h</small></div>${G.inni?`<div class="small muted num">u innego instruktora ${hs(G.inni)} h · razem ${hs(G.saldo||0)} h</div>`:""}`;
+  else h+=`<div class="row" style="align-items:flex-end;justify-content:space-between"><div><div class="lbl">Kurs kat. B</div><div class="hero-n num">${hs(Math.min(G.saldo||0,30))} <small>/ 30 h</small></div></div><div class="small muted num" style="text-align:right">pozostało <b style="color:var(--fg)">${hs(Math.max(0,30-(G.saldo||0)))} h</b>${G.zaplanowane?`<br>zaplanowane ${G.zaplanowane} h`:""}${G.czeka?`<br>czeka na potwierdzenie ${G.czeka} h`:""}${G.dodatkowe?`<br>dodatkowe ${G.dodatkowe} h`:""}</div></div><div style="margin-top:10px">${pgBar(G)}</div>`;
   h+=`</section><section class="card"><h3>Do poprawy</h3>${(k.doPoprawy||[]).length?`<div class="chips" style="margin-top:8px">${k.doPoprawy.map(t=>`<span class="chip np">${esc(t)}</span>`).join("")}</div>`:`<p class="small muted" style="margin:4px 0 0">Brak.</p>`}</section>`;
   h+=`<section class="card"><h3>Jazdy</h3>${!js.length?`<p class="small muted">Brak jazd.</p>`:""}${fut.length?`<p class="lbl" style="margin:10px 0 2px">Zaplanowane</p><div class="jl">${fut.map(jRowPg).join("")}</div>`:""}${past.length?`<p class="lbl" style="margin:12px 0 2px">Odbyte (${past.length})</p><div class="jl">${past.map(jRowPg).join("")}</div>`:""}</section>`;
   h+=`<section class="card"><h3>Uwagi ogólne</h3><p style="margin:6px 0 0;white-space:pre-wrap">${k.uwagi?esc(k.uwagi):`<span class="small muted">Brak.</span>`}</p></section>`;

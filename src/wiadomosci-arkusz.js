@@ -8,7 +8,6 @@ function zatwierdz(pr){if(pvBlok())return;if(!pr.length){toast("Brak propozycji 
   toast(`Zatwierdzono: ${ileJazd(ok.length)} – czekają na kursanta. Skopiuj SMS.`);A.wiad()}
 const DPEL=["poniedziałek","wtorek","środa","czwartek","piątek","sobota","niedziela"]; // SMS: pełna nazwa dnia (decyzja 14.11)
 const smsJazdy=id=>czekaOf(id).filter(j=>j.data>=today());
-const hs=h=>String(h).replace(".",","); // P-033: godziny w SMS z przecinkiem (1,5h)
 const DODAT_ZD=(mn,n)=>(mn?"To dodatkowe terminy, ":"To dodatkowy termin, ")+(n>1?"wcześniej umówione jazdy zostają bez zmian.":"wcześniej umówiona jazda zostaje bez zmian."); // P-032 pkt 2; mn = kilka terminów, n = liczba potwierdzonych
 const potwOf=id=>jOf(id).filter(j=>j.status==="zaplanowana"&&(j.data>today()||(j.data===today()&&j.od>=nowMin()))); // przyszłe potwierdzone jazdy
 const maPotw=id=>potwOf(id).length>0; // przyszła potwierdzona jazda
@@ -35,7 +34,7 @@ function wiadHtml(){
   let h=`<p class="hint" style="margin:0">Terminy zatwierdzone przez Ciebie, które czekają na odpowiedź kursanta. Skopiuj SMS i wyślij ze swojego telefonu. Odpowiedź zaznacz w karcie kursanta → „Do potwierdzenia”.</p>`;
   if(!ids.length)return h+`<div class="card empty">Nic nie czeka na odpowiedź kursanta.<br><span class="small">Zatwierdź propozycje w Grafiku, a pojawią się tutaj.</span></div>`;
   h+=`<div class="wgrid">`+ids.map(id=>{const all=czekaOf(id),l=smsJazdy(id),t=smsTxt(id),cp=S.copied&&S.copied[id]===t&&t;
-    return `<section class="card smsc"><div class="sec-h"><h3>${esc(lab(id))}</h3><span class="pill warn">${ileTerm(all.length)} · ${sumH(all)} h</span></div>
+    return `<section class="card smsc"><div class="sec-h"><h3>${esc(lab(id))}</h3><span class="pill warn">${ileTerm(all.length)} · ${hs(sumH(all))} h</span></div>
     ${t?`<textarea class="sms" id="sms-${id}" readonly rows="${l.length+6+(maPotw(id)?2:0)}" aria-label="Treść SMS">${esc(t)}</textarea>
     <div class="row"><button class="btn ${cp?"":"pri"}" data-act="kopiuj" data-k="${id}">${cp?"Kopiuj ponownie":"Kopiuj"}</button>${cp?`<span class="pill ok">✓ skopiowano</span>`:""}<span class="grow"></span><button class="btn ghost sm" data-act="openK" data-id="${id}" data-tab="potw">Do potwierdzenia ›</button></div>`
     :`<p class="small muted">Terminy już minęły – zamknij je w karcie kursanta.</p><div class="row"><button class="btn sm" data-act="openK" data-id="${id}" data-tab="potw">Do potwierdzenia ›</button></div>`}</section>`}).join("")+`</div>`;
@@ -44,7 +43,7 @@ function potwHtml(k){
   const l=czekaOf(k.id);
   if(!l.length)return `<div class="card empty">Brak terminów do potwierdzenia.</div>`;
   return `<section class="card"><div class="sec-h"><h3>Czeka na odpowiedź kursanta</h3><button class="btn okb sm" data-act="potwAll">✓ Potwierdź wszystkie</button></div>
-  <div class="list" style="margin-top:6px">${l.map(j=>{const arm=S.odrzArm===j.id;return `<div class="crow prow"><span class="w">${fdl(j.data)} · ${t2s(j.od)}–${t2s(j.od+j.h*60)}</span><button class="btn sm okb" data-act="potw" data-id="${j.id}">✓ Potwierdź</button><button class="btn sm ${arm?"warnb":"badb"}" data-act="odrz" data-id="${j.id}">${arm?"Na pewno usunąć?":"✕ Odrzuć"}</button><span class="s">${j.h} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}${j.data<today()?" · termin minął":""}</span></div>`}).join("")}</div>
+  <div class="list" style="margin-top:6px">${l.map(j=>{const arm=S.odrzArm===j.id;return `<div class="crow prow"><span class="w">${fdl(j.data)} · ${t2s(j.od)}–${t2s(j.od+j.h*60)}</span><button class="btn sm okb" data-act="potw" data-id="${j.id}">✓ Potwierdź</button><button class="btn sm ${arm?"warnb":"badb"}" data-act="odrz" data-id="${j.id}">${arm?"Na pewno usunąć?":"✕ Odrzuć"}</button><span class="s">${hs(j.h)} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}${j.data<today()?" · termin minął":""}</span></div>`}).join("")}</div>
   <p class="hint">✓ Potwierdź – jazda zaplanowana. ✕ Odrzuć – termin znika z grafiku (miejsce wolne).</p>
   <div class="row"><button class="btn ghost sm" data-act="wiad">SMS z terminami ›</button></div></section>`}
 
@@ -101,7 +100,8 @@ function closeSheet(){S.draft=null;const s=document.getElementById("sheet");s.hi
 function drawSheet(){
   const d=S.draft,s=document.getElementById("sheet");if(!d){s.hidden=true;return}
   const orig=d.id?S.J[d.id]:null,ks=kList().filter(k=>k.aktywny||k.id===d.kursant);
-  const grp=(t,f)=>{const l=ks.filter(f);return l.length?`<optgroup label="${t}">${l.map(k=>`<option value="${k.id}"${k.id===d.kursant?" selected":""}>${esc(lab(k.id))}${k.status==="w_trakcie"?` · ${saldo(k)} h`:""}</option>`).join("")}</optgroup>`:""};
+  const grp=(t,f)=>{const l=ks.filter(f);return l.length?`<optgroup label="${t}">${l.map(k=>`<option value="${k.id}"${k.id===d.kursant?" selected":""}>${esc(lab(k.id))}${k.status==="w_trakcie"?` · ${hs(saldo(k))} h`:""}</option>`).join("")}</optgroup>`:""};
+  const rh=d.hr!=null||![1,2,3].includes(d.h); // P-050: czas wpisany ręcznie (połówki)
   let h=`<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="sec-h"><h2 id="sh-t">${d.id?"Jazda · "+esc(lab(d.kursant)):"Nowa jazda"}</h2><button class="btn ghost sm" data-act="closeSheet" aria-label="Zamknij">✕</button></div>`;
   if(orig){h+=`<div class="row">`;
@@ -115,8 +115,8 @@ function drawSheet(){
    <label class="field full"><span class="lbl">Kursant</span><select id="d-k" data-sh="kursant"><option value="">— wybierz —</option>${grp("W trakcie kursu",k=>k.status==="w_trakcie")}${grp("Ukończony kurs",k=>k.status==="ukonczony")}${grp("OL",k=>k.status==="OL")}${grp("OK",k=>k.status==="OK")}</select></label>
    <label class="field"><span class="lbl">Data</span><input type="date" id="d-d" value="${d.data}" data-sh="data"></label>
    <label class="field"><span class="lbl">Początek</span><select id="d-od" data-sh="od">${tOpts(d.od,300,1380)}</select></label>
-   <div class="field"><span class="lbl">Czas</span><div class="durs" role="group">${[1,2,3].map(n=>`<button type="button" data-act="dur" data-n="${n}" aria-pressed="${d.h===n}">${n} h</button>`).join("")}</div></div>
-   <div class="field"><span class="lbl">Koniec</span><div id="d-end" style="padding-top:9px;font-family:var(--f-head);font-weight:600;font-size:17px">${t2s(d.od+d.h*60)}</div></div>
+   <div class="field"><label class="lbl" for="d-h">Czas</label><select id="d-h" data-sh="h">${[1,2,3].map(n=>`<option value="${n}"${!rh&&d.h===n?" selected":""}>${n} h</option>`).join("")}<option value="r"${rh?" selected":""}>wpisz ręcznie…</option></select><input type="text" inputmode="decimal" id="d-hr" data-sh="hr" value="${rh?esc(d.hr??hs(d.h)):""}" placeholder="np. 1,5" aria-label="Czas jazdy w godzinach" autocomplete="off" style="margin-top:6px"${rh?"":" hidden"}></div>
+   <div class="field"><span class="lbl">Koniec</span><div id="d-end" style="padding-top:9px;font-family:var(--f-head);font-weight:600;font-size:17px">${konTxt(d)}</div></div>
    <label class="field"><span class="lbl">Rodzaj</span><select id="d-r" data-sh="rodzaj">${rodzajOpts(d)}</select></label>
    <label class="field"><span class="lbl">Status</span><select id="d-s" data-sh="status">${STATUSY_J.map(r=>`<option${r===d.status?" selected":""}>${r}</option>`).join("")}</select></label>
    <label class="field full"><span class="lbl">Uwagi</span><textarea id="d-u" data-sh="uwagi" placeholder="${d.status==="odwołana"?"Powód odwołania":"Np. koniec jazdy pod WORD"}">${esc(d.uwagi||"")}</textarea></label></div>
@@ -127,20 +127,25 @@ function drawSheet(){
 /* P-033 pkt 4: płatność za jazdę „dodatkowa” (d.platnosc: przelew|gotowka|nieoplacona; d.kwota tylko przy gotówce; d.kwotaRecz = kwota wpisana ręcznie, nie nadpisywana podpowiedzią) */
 const kwotaPodp=d=>{const st=S.INST&&+S.INST.stawka;return st>0&&+d.h>0?String(Math.round(d.h*st*100)/100).replace(".",","):null};
 function platHtml(d){if(d.rodzaj!=="dodatkowa")return "";const p=d.platnosc||"przelew",st=S.INST&&+S.INST.stawka;
-  return `<div class="field" style="margin-top:10px"><span class="lbl">Płatność za jazdę dodatkową</span><div class="seg seg-big" role="group">${[["przelew","Przelew"],["gotowka","Gotówka"],["nieoplacona","Nieopłacona"]].map(([v,t])=>`<button type="button" data-act="platnosc" data-v="${v}" aria-pressed="${p===v}">${t}</button>`).join("")}</div></div>${p==="gotowka"?`<label class="field"><span class="lbl">Kwota (zł)</span><input type="text" inputmode="decimal" id="d-kw" value="${esc(d.kwota??"")}" data-sh="kwota" autocomplete="off"></label><p class="small muted" style="margin:0">${st>0?`Podpowiedź: ${d.h} h × ${zl(st)} (stawka z „Więcej”).`:"Stawkę za godzinę ustawisz w „Więcej”."}</p>`:""}`}
+  return `<div class="field" style="margin-top:10px"><span class="lbl">Płatność za jazdę dodatkową</span><div class="seg seg-big" role="group">${[["przelew","Przelew"],["gotowka","Gotówka"],["nieoplacona","Nieopłacona"]].map(([v,t])=>`<button type="button" data-act="platnosc" data-v="${v}" aria-pressed="${p===v}">${t}</button>`).join("")}</div></div>${p==="gotowka"?`<label class="field"><span class="lbl">Kwota (zł)</span><input type="text" inputmode="decimal" id="d-kw" value="${esc(d.kwota??"")}" data-sh="kwota" autocomplete="off"></label><p class="small muted" style="margin:0">${st>0?`Podpowiedź: ${hs(d.h)} h × ${zl(st)} (stawka z „Więcej”).`:"Stawkę za godzinę ustawisz w „Więcej”."}</p>`:""}`}
 function platSync(){const d=S.draft;if(!d)return;
   if(d.rodzaj!=="dodatkowa"){delete d.platnosc;delete d.kwota;delete d.kwotaRecz}else if(!d.platnosc)d.platnosc="przelew";
   const b=document.getElementById("d-pay");if(b)b.innerHTML=platHtml(d)}
+// P-050: czas jazdy 1/2/3 h z listy albo wpisany ręcznie (co pół godziny); d.hr = tekst z pola ręcznego
+const czasOk=h=>h>=0.5&&h<=11&&h*2===Math.round(h*2);
+const konTxt=d=>!czasOk(d.h)?"–":+d.od+d.h*60>1440?"po północy":t2s(d.od+d.h*60);
+function czasSync(){const d=S.draft;if(d.rodzaj==="dodatkowa"){if(d.platnosc==="gotowka"&&!d.kwotaRecz){const p=czasOk(d.h)?kwotaPodp(d):null;if(p!=null)d.kwota=p}platSync()}updWarn()}
 // BUG-019: bez daty / godziny nie zapisujemy; BUG-027: jazda nie może kończyć się po północy
 function draftErr(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data||"")||isNaN(pISO(d.data).getTime()))return "Podaj datę jazdy";
-  if(!(+d.h>0)||d.od===""||d.od==null||isNaN(+d.od))return "Podaj godzinę początku i czas jazdy";
+  if(!czasOk(d.h))return "Czas jazdy: wpisz od 0,5 do 11 h, co pół godziny, np. 1,5";
+  if(d.od===""||d.od==null||isNaN(+d.od))return "Podaj godzinę początku i czas jazdy";
   if(+d.od+d.h*60>1440)return "Jazda kończyłaby się po północy – zmień początek albo czas";
   if(d.rodzaj==="dodatkowa"&&d.platnosc==="gotowka"){const q=String(d.kwota??"").trim();if(q!==""&&!/^\d+([.,]\d{1,2})?$/.test(q))return "Kwota: wpisz liczbę, np. 120 lub 120,50"}
   return ""}
 function updWarn(){const d=S.draft;if(!d)return;const box=document.getElementById("d-warn"),btn=document.getElementById("d-save"),end=document.getElementById("d-end");
-  if(end)end.textContent=t2s(d.od+d.h*60);
+  if(end)end.textContent=konTxt(d);
   if(!d.kursant){box.innerHTML=`<div class="wl">Wybierz kursanta</div>`;btn.disabled=true;return}
-  {const er=draftErr(d);if(er){if(end&&+d.od+d.h*60>1440)end.textContent="po północy";box.innerHTML=`<div class="wl bad">Nie można zapisać. ${esc(er)}</div>`;btn.disabled=true;btn.textContent="Zapisz";btn.className="btn";return}}
+  {const er=draftErr(d);if(er){box.innerHTML=`<div class="wl bad">Nie można zapisać. ${esc(er)}</div>`;btn.disabled=true;btn.textContent="Zapisz";btn.className="btn";return}}
   const kj=kolBlok({...d,od:+d.od,h:+d.h},d.id?S.J[d.id]:null);
   btn.disabled=false;const c=check(d),all=[...c.w,...c.day].filter(w=>!(kj&&/^Kolizja/.test(w)));
   if(kj){box.innerHTML=`<div class="wl bad">Nie można zapisać. ${esc(kolizjaTxt(kj))}</div>`+all.map(w=>`<div class="wl">${esc(w)}</div>`).join("");
@@ -176,7 +181,7 @@ function gotHtml(){const m={};Object.values(S.J).filter(j=>j.rodzaj==="dodatkowa
   if(!open)return h+`</section>`;
   if(!ms.length)return h+`<p class="small muted" style="margin:8px 0 0">Brak odbytych jazd dodatkowych opłaconych gotówką.</p></section>`;
   return h+ms.map(y=>{const l=m[y].sort(cmpJ),o=!!(S.gotM&&S.gotM[y]),[yy,mm]=y.split("-");
-    return `<button class="tydh" style="margin-top:6px;border-top:1px solid var(--line)" data-act="gotMon" data-m="${y}" aria-expanded="${o}"><span class="grow"><b>${o?"▾":"▸"} ${MIES[+mm-1]} ${yy}</b></span><b class="num">${zl(gotSuma(l))}</b></button>`+(o?`<table class="mini">${l.map(j=>`<tr><td class="num" style="width:56px">${fd(j.data)}</td><td>${esc(lab(j.kursant))}</td><td class="num r">${j.h} h</td><td class="num r">${zl(j.kwota||0)}</td></tr>`).join("")}</table>`:"")}).join("")+`</section>`}
+    return `<button class="tydh" style="margin-top:6px;border-top:1px solid var(--line)" data-act="gotMon" data-m="${y}" aria-expanded="${o}"><span class="grow"><b>${o?"▾":"▸"} ${MIES[+mm-1]} ${yy}</b></span><b class="num">${zl(gotSuma(l))}</b></button>`+(o?`<table class="mini">${l.map(j=>`<tr><td class="num" style="width:56px">${fd(j.data)}</td><td>${esc(lab(j.kursant))}</td><td class="num r">${hs(j.h)} h</td><td class="num r">${zl(j.kwota||0)}</td></tr>`).join("")}</table>`:"")}).join("")+`</section>`}
 function ustawHtml(){
   const I=S.INST;let h=rejHtml()+rejHtml(true)+gotHtml();  // P-045: rejestr OSK Kowalik pod istniejącym
   if(I){I.okresy.forEach((p,pi)=>{if(p.do&&p.do<"2026-12-01")return;  // P-027: okres listopada ukryty (dane zostają – grafik i generator)

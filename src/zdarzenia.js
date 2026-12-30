@@ -9,7 +9,7 @@ const A={
   ktab(el){S.ktab=el.dataset.v;window.scrollTo(0,0);S.addWin=null;S.addEx=null;if(S.ktab==="umiej")S.scrollSk=true;render()},
   newK(){S.newK={kat:"staly",lit:"",h:0,kow:true};render();setTimeout(()=>document.getElementById("nk-im")?.focus(),0)},
   cancelNewK(){S.newK=null;render()},
-  saveNewK(){const d=S.newK,lit=(document.getElementById("nk-lit")?.value||"").trim(),hh=Math.max(0,Math.min(30,parseInt(document.getElementById("nk-h")?.value||"0",10)||0));
+  saveNewK(){const d=S.newK,lit=(document.getElementById("nk-lit")?.value||"").trim(),hh=ulH(document.getElementById("nk-h")?.value);
     const im=(document.getElementById("nk-im")?.value||"").trim();
     if(!im){toast("Wpisz imię");return}
     if(!lit){toast("Wpisz dwie pierwsze litery nazwiska");return}
@@ -31,7 +31,7 @@ const A={
     if(S.wczArm&&v!==S.wczVal){clearTimeout(A._wczT);S.wczArm=false;S.wczVal=v;render();return}  // BUG-033: zmiana wartości rozbraja potwierdzenie
     if(!S.wczArm){S.wczArm=true;S.wczVal=v;render();clearTimeout(A._wczT);A._wczT=setTimeout(()=>{S.wczArm=false;render()},4000);return}
     clearTimeout(A._wczT);S.wczArm=false;S.wczVal=null;
-    saveK(k,c=>{c.saldo_przed=v+(c.godziny_poprz||0)});syncStatus(k.id);toast(`Zapisano: ${v} h wyjeżdżone wcześniej · saldo ${saldo(S.K[k.id])} h`)},
+    saveK(k,c=>{c.saldo_przed=v+(c.godziny_poprz||0)});syncStatus(k.id);toast(`Zapisano: ${hs(v)} h wyjeżdżone wcześniej · saldo ${hs(saldo(S.K[k.id]))} h`)},
   czekaToggle(){S.czOpen=!S.czOpen;S.czDelArm=false;render()},
   czekaDel(){if(pvBlok())return;const z=czekaZakres();if(!z||!z.l.length)return;  // P-033 pkt 3
     if(!S.czDelArm){S.czDelArm=true;render();setTimeout(()=>{S.czDelArm=false;render()},4000);return}
@@ -45,18 +45,18 @@ const A={
   losuj(){S.los=[losuj(LOS_G1),losuj(LOS_G2)];losSync()},
   gotToggle(){S.gotOpen=!S.gotOpen;render()},
   gotMon(el){S.gotM=S.gotM||{};S.gotM[el.dataset.m]=!S.gotM[el.dataset.m];render()},
-  dopiszPoprz(){const k=S.K[S.kid],v=Math.max(0,Math.min(30,parseInt(document.getElementById("kpoprz")?.value||"0",10)||0));
-    saveK(k,c=>{c.saldo_przed=Math.max(0,(c.saldo_przed||0)-(c.godziny_poprz||0)+v);c.godziny_poprz=v});syncStatus(k.id);toast(`Zapisano: ${v} h od poprzedniego instruktora · saldo ${saldo(S.K[k.id])} h`)},
+  dopiszPoprz(){const k=S.K[S.kid],v=ulH(document.getElementById("kpoprz")?.value);
+    saveK(k,c=>{c.saldo_przed=Math.max(0,(c.saldo_przed||0)-(c.godziny_poprz||0)+v);c.godziny_poprz=v});syncStatus(k.id);toast(`Zapisano: ${hs(v)} h od poprzedniego instruktora · saldo ${hs(saldo(S.K[k.id]))} h`)},
   iiEdit(el){S.iiEd=parseInt(el.dataset.id,10);S.iiArm=null;render()},
   iiCancel(){S.iiEd=null;render()},
   iiDel(el){const k=S.K[S.kid],id=parseInt(el.dataset.id,10);if(S.iiArm!==id){S.iiArm=id;render();return}
-    S.iiArm=null;if(S.iiEd===id)S.iiEd=null;saveK(k,c=>{c.jazdy_inni=(c.jazdy_inni||[]).filter(x=>x.id!==id)});syncStatus(k.id);toast(`Usunięto wpis · saldo ${saldo(S.K[k.id])} h`)},
+    S.iiArm=null;if(S.iiEd===id)S.iiEd=null;saveK(k,c=>{c.jazdy_inni=(c.jazdy_inni||[]).filter(x=>x.id!==id)});syncStatus(k.id);toast(`Usunięto wpis · saldo ${hs(saldo(S.K[k.id]))} h`)},
   iiSave(){if(pvBlok())return;const k=S.K[S.kid],g=i=>document.getElementById(i),v=Math.round((parseFloat(String(g("iih")?.value||"").replace(",","."))||0)*2)/2,dt=g("iid")?.value||"",nt=(g("iin")?.value||"").trim();
     if(!(v>=0.5&&v<=30)){toast("Wpisz liczbę godzin od 0,5 do 30 (co pół godziny)");return}
     const ed=S.iiEd;S.iiEd=null;S.iiArm=null;
     saveK(k,c=>{const a=c.jazdy_inni=(c.jazdy_inni||[]).slice(),w={h:v};if(dt)w.data=dt;if(nt)w.notatka=nt;
       const x=ed&&a.findIndex(y=>y.id===ed);if(ed&&x>=0)a[x]={id:ed,...w};else a.push({id:Math.max(0,...a.map(y=>y.id||0))+1,...w})});
-    syncStatus(k.id);toast(`Zapisano · saldo ${saldo(S.K[k.id])} h`)},
+    syncStatus(k.id);toast(`Zapisano · saldo ${hs(saldo(S.K[k.id]))} h`)},
   toggleAkt(){const k=S.K[S.kid];saveK(k,c=>c.aktywny=!c.aktywny)},
   mark(el){const k=S.K[S.kid],nr=el.dataset.nr,jid=el.dataset.j,cyc=el.dataset.sec==="cwiczenia"?["","V","X"]:["","X","V"];
     saveK(k,c=>{c.oznaczenia=c.oznaczenia||{};const l=(c.oznaczenia[nr]||[]).filter(x=>x[0]!==jid);const cur=((k.oznaczenia||{})[nr]||[]).find(x=>x[0]===jid)?.[1]||"";const nx=cyc[(cyc.indexOf(cur)+1)%3];if(nx)l.push([jid,nx]);if(l.length)c.oznaczenia[nr]=l;else delete c.oznaczenia[nr]})},
@@ -126,8 +126,6 @@ const A={
   newJ(el){openSheet(newDraft({k:el.dataset.k||(S.view==="karta"?S.kid:""),data:el.dataset.d}))},
   openJ(el){const j=S.J[el.dataset.id];if(j){const d=clone(j);if(d.kwota!=null)d.kwotaRecz=true;if(d.rodzaj==="dodatkowa"&&!d.platnosc)d.platnosc="przelew";openSheet(d)}},
   closeSheet(){closeSheet()},
-  dur(el){S.draft.h=+el.dataset.n;document.querySelectorAll(".durs button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===S.draft.h)));
-    if(S.draft.rodzaj==="dodatkowa"){if(S.draft.platnosc==="gotowka"&&!S.draft.kwotaRecz){const p=kwotaPodp(S.draft);if(p!=null)S.draft.kwota=p}platSync()}updWarn()},
   saveJ(){commitDraft()},
   quick(el){commitDraft(el.dataset.s)},
   cancelJ(){S.draft.status="odwołana";document.getElementById("d-s").value="odwołana";const u=document.getElementById("d-u");u.placeholder="Powód odwołania";u.focus();updWarn();toast("Wpisz powód i zapisz")},
@@ -161,7 +159,7 @@ function winMut(ctx,fn){
 function winAdd(w){const{ctx,d}=S.addWin;S.addWin=null;winMut(ctx,t=>{const l=(t[String(d)]||[]).slice();if(w[0]===0&&w[1]===1440)t[String(d)]=[w];else{l.push(w);l.sort((a,b)=>a[0]-b[0]);const m=[];for(const x of l){const p=m[m.length-1];if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else m.push([x[0],x[1]])}t[String(d)]=m}})}  // P-023 pkt 1
 
 // Akcje dozwolone w Podglądzie (nie zmieniają danych); każda inna pokazuje PV_MSG.
-const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","dur","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
+const PV_OK=new Set(["motyw","tab","filter","openK","back","ktab","togglePast","toggleDost","toggleKset","pv","tf","week","pickDay","weekToday","openJ","closeSheet","toggleOdw","togglePastDays","genToggle","wiad","wiadBack","kopiuj","wolne","wtBack","wtTyp","wtNav","wtKopiuj","toggleSmsU","kopiujU","platnosc","gotToggle","gotMon","losToggle","losClose","losuj","cancelNewK","addWinCancel","addExCancel","zaloguj","wyloguj","kopiujUid","retryDb","eksport","kopiaXl","tydToggle","weToggle","kosztCancel","kosztRodz","rejNav","rejPdf","rejToggle","tydPdf"]);
 const PV_OK_CH=new Set(["mj","pvt","pvd","tj","g-od","g-do","c-od","c-do","c-k","nk-kat","nk-kow","ex-typ"]);
 // BUG-020: drugie dotknięcie w to samo miejsce w ciągu 450 ms (albo dblclick) jest ignorowane – po przerysowaniu trafiłoby w inny przycisk.
 let lastTap={t:0,x:0,y:0};
@@ -175,9 +173,14 @@ document.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.in==="rtxt"){S.restTxt=el.value;const b=document.querySelector("[data-act=kopiaGo]");if(b)b.disabled=!kopiaSlowoOk(el.value)}  // przywracanie: przycisk aktywny po wpisaniu słowa, bez przerysowania (fokus)
   if(el.dataset.in==="wcz"&&S.wczArm){const x=parseFloat(String(el.value).replace(",","."));if(!(Math.round(x*2)/2===S.wczVal)){  // BUG-033: edycja pola zdejmuje „Na pewno zmienić?” bez przerysowania (fokus)
     clearTimeout(A._wczT);S.wczArm=false;S.wczVal=null;const b=document.querySelector("[data-act=wczSave]");if(b){b.classList.remove("warnb");b.textContent="Zapisz godziny"}}}
-  if(el.dataset.sh==="uwagi"&&S.draft){S.draft.uwagi=el.value}});
+  if(el.dataset.sh==="uwagi"&&S.draft){S.draft.uwagi=el.value}
+  if(el.dataset.sh==="hr"&&S.draft){S.draft.hr=el.value;S.draft.h=/^\s*\d+([.,]\d+)?\s*$/.test(el.value)?parseFloat(el.value.replace(",",".")):0;czasSync()}});
 document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
   if(pvOn()&&el.dataset.ch&&!PV_OK_CH.has(el.dataset.ch)){toast(PV_MSG);render();return}
+  if(el.dataset.sh==="hr")return;  // obsłużone przy wpisywaniu
+  if(el.dataset.sh==="h"&&S.draft){const r=document.getElementById("d-hr"),d=S.draft;  // P-050
+    if(el.value==="r"){d.hr=czasOk(d.h)?hs(d.h):"";r.value=d.hr;r.hidden=false;r.focus();r.select()}else{delete d.hr;d.h=+el.value;r.hidden=true}
+    czasSync();return}
   if(el.dataset.sh&&S.draft){const f=el.dataset.sh;let v=el.value;if(f==="od")v=+v;S.draft[f]=v;if(f==="kwota")S.draft.kwotaRecz=true;if(f==="kursant"&&v){S.draft.rodzaj=defRodzaj(v);document.getElementById("d-r").innerHTML=rodzajOpts(S.draft)}if(f==="kursant"||f==="rodzaj")platSync();if(f==="status"){const u=document.getElementById("d-u");if(u)u.placeholder=v==="odwołana"?"Powód odwołania":"Uwagi"}updWarn();return}
   switch(el.dataset.ch){
     case "uwagi":if(k&&el.value!==(k.uwagi||""))saveK(k,c=>c.uwagi=el.value);break;
@@ -192,7 +195,7 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "kim":{const v=el.value.trim();if(k&&v!==(k.imie||""))saveK(k,c=>c.imie=v);break}
     case "klit":{const v=el.value.trim();if(k&&v&&v!==k.litery)saveK(k,c=>c.litery=v);break}
     case "woli3":if(k)saveK(k,c=>{if(el.checked)c.woli_3h=true;else delete c.woli_3h});break;
-    case "kst":if(k&&el.value==="ukonczony"&&k.kategoria==="staly"&&saldo(k)<30){toast(`Status „ukończony kurs” liczy się z godzin – ${lab(k.id)} ma ${saldo(k)} z 30 h.`);render();break}
+    case "kst":if(k&&el.value==="ukonczony"&&k.kategoria==="staly"&&saldo(k)<30){toast(`Status „ukończony kurs” liczy się z godzin – ${lab(k.id)} ma ${hs(saldo(k))} z 30 h.`);render();break}
       if(k){const v=el.value,stara=k.kategoria,nowa=v==="OL"?"OL":v==="OK"?"OK":"staly",zOL=(stara==="OL"||stara==="OK")&&nowa==="staly";   // P-044: ID bez zmian; OL↔OK zmienia rodzaj jazd
       saveK(k,c=>{c.status=v;c.kategoria=nowa;if(zOL)c.zOL=true;if(nowa!=="staly")delete c.zOL});
       if((stara==="OL"&&nowa==="OK")||(stara==="OK"&&nowa==="OL"))jOf(k.id).filter(j=>j.rodzaj===stara).forEach(j=>{const o=Object.assign({},j,{rodzaj:nowa});S.J[o.id]=o;put("jazdy",o.id,o)});

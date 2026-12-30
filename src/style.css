@@ -420,3 +420,9 @@ body.los-on{overflow:hidden}
 .sr .kom,.sr .komt{grid-column:1/-1}
 .kom{font-size:15px;line-height:1.35;color:var(--fg);background:var(--sunk);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
 .komt{min-height:0;font-size:16px}
+/* P-055, P-057, P-060 (karta kursanta i podgląd przełożonej): do poprawy – umiejętność i jej komentarze w jednej ramce */
+.pgpop{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pgpop-r{background:var(--sunk);border-radius:10px;padding:8px 12px;line-height:1.35}
+.pgpop-r b{font-size:15px}
+.pgkom{margin:5px 0 0;padding-left:10px;border-left:2px solid var(--line);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pgkom span{font-size:13px;color:var(--muted);white-space:nowrap}

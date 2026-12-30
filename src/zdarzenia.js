@@ -205,9 +205,9 @@ document.addEventListener("change",e=>{const el=e.target,k=S.K[S.kid];
     case "klit":{const v=el.value.trim();if(k&&v&&v!==k.litery)saveK(k,c=>c.litery=v);break}
     case "woli3":if(k)saveK(k,c=>{if(el.checked)c.woli_3h=true;else delete c.woli_3h});break;
     case "kst":if(k&&el.value==="ukonczony"&&k.kategoria==="staly"&&saldo(k)<30){toast(`Status „ukończony kurs” liczy się z godzin – ${lab(k.id)} ma ${hs(saldo(k))} z 30 h.`);render();break}
-      if(k){const v=el.value,stara=k.kategoria,nowa=v==="OL"?"OL":v==="OK"?"OK":"staly",zOL=(stara==="OL"||stara==="OK")&&nowa==="staly";   // P-044: ID bez zmian; OL↔OK i stały→OL/OK (P-058) zmienia rodzaj jazd
+      if(k){const v=el.value,stara=k.kategoria,nowa=v==="OL"?"OL":v==="OK"?"OK":"staly",zOL=(stara==="OL"||stara==="OK")&&nowa==="staly";   // P-044: ID bez zmian; OL↔OK zmienia rodzaj jazd; stały→OL/OK celowo nie (jazdy zostają „kurs”, decyzja 30.12)
       saveK(k,c=>{c.status=v;c.kategoria=nowa;if(zOL)c.zOL=true;if(nowa!=="staly")delete c.zOL});
-      if(nowa!=="staly"&&nowa!==stara)jOf(k.id).filter(j=>j.rodzaj===(stara==="staly"?"kurs":stara)).forEach(j=>{const o=Object.assign({},j,{rodzaj:nowa});S.J[o.id]=o;put("jazdy",o.id,o)});
+      if((stara==="OL"&&nowa==="OK")||(stara==="OK"&&nowa==="OL"))jOf(k.id).filter(j=>j.rodzaj===stara).forEach(j=>{const o=Object.assign({},j,{rodzaj:nowa});S.J[o.id]=o;put("jazdy",o.id,o)});
       if(zOL){S.showKset=true;toast(`Kursant stały – godziny ${stara} u Ciebie liczą się do 30 h. Godziny od poprzedniego instruktora dopisz w Ustawieniach kursanta.`)}else syncStatus(k.id)}break;
     case "theory":if(k)saveK(k,c=>{c.teoria=c.teoria||{};c.teoriaJ=c.teoriaJ||{};const t=el.dataset.t;c.teoria[t]=el.checked;if(el.checked){const b=biezaca(k);if(b)c.teoriaJ[t]=b.id}else delete c.teoriaJ[t]});break;
     case "mj":S.mj=el.value;render();break;

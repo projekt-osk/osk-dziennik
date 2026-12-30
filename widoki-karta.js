@@ -112,7 +112,7 @@ function tygodnie(list){
     return `<div class="wkh${diff===0?" now":""}"><span class="wkn">${nazwa}</span><span class="wkd num">${fd(m)}–${fd(addD(m,6))}</span><span class="wks num">${a.length} ${a.length===1?"jazda":a.length<5?"jazdy":"jazd"} · ${hs(sumH(a))} h</span></div><div class="jl">${js.map(jRow).join("")}</div>`}).join("")}
 function cols(k){let st=przedH(k);return lekcje(k).all.map(j=>{let l;if(isKurs(j)){const a=Math.floor(st)+1,b=Math.ceil(st+j.h);l=a>=b?`${a}`:`${a}-${b}`;st+=j.h}else l="dod.";return{j,l,cur:j.status!=="odbyta"}})}
 function umiejHtml(k){
-  const C=cols(k),U=S.META?.slowniki?.umiejetnosci||[],lm=lastMarks(k);
+  const C=cols(k),U=(S.META?.slowniki?.umiejetnosci||[]).filter(u=>!UKRYTE.has(u.nr)||((k.oznaczenia||{})[u.nr]||[]).length),lm=lastMarks(k); // P-061: ukryty punkt tylko, gdy kursant ma w nim oznaczenia
   if(!C.length)return `<div class="card empty">Brak odbytych i zaplanowanych jazd. Kolumny tabeli to kolejne jazdy – ostatnia to najbliższa nadchodząca.</div>`;
   const val=(nr,jid)=>((k.oznaczenia||{})[nr]||[]).find(x=>x[0]===jid)?.[1]||"";
   const row=u=>{const g=u.nr.split(".")[0];return `<tr class="${lm[u.nr]==="X"?"bad":""}"><th class="st" style="--gc:var(${GRP[g]})"><span class="nr">${u.nr}</span>${esc(u.nazwa)}</th>${C.map(c=>{const v=val(u.nr,c.j.id);return `<td class="${c.cur?"cur":""}"><button class="mk ${v}" data-act="mark" data-nr="${u.nr}" data-j="${c.j.id}" data-sec="${u.sekcja}" aria-label="${u.nr}, jazda ${c.l}: ${v||"puste"}">${v==="V"?"✓":v==="X"?"✕":""}</button></td>`}).join("")}</tr>`};

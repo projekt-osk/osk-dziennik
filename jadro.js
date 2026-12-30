@@ -1,7 +1,7 @@
 "use strict";
 /* jadro.js – źródło w src/ (repo osk-dziennik); wersje prod i test buduje narzedzia/buduj.mjs */
 /* ============================================================ stałe */
-const BUILD="F-2026.12.30-13"; // numer wersji – podawany w zgłoszeniach QA
+const BUILD="F-2026.12.30-14"; // numer wersji – podawany w zgłoszeniach QA
 const DNI=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
 const DN=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
 const PRZERWA_OD="2026-12-01";            // przerwa po 3. jeździe obowiązuje od grudnia
@@ -77,6 +77,8 @@ const nastepna=k=>jOf(k.id).find(j=>otwSt(j.status)&&j.data>=today());
 function lastMarks(k){const o={};Object.values(S.J).forEach(j=>o[j.id]=key(j));const r={};
   for(const[nr,l0]of Object.entries(k.oznaczenia||{})){const l=(l0||[]).filter(x=>S.J[x[0]]&&S.J[x[0]].status!=="odwołana");if(!l.length)continue;const s=[...l].sort((a,b)=>(o[a[0]]||a[0]).localeCompare(o[b[0]]||b[0]));r[nr]=s[s.length-1][1]}return r}
 const doPop=k=>Object.entries(lastMarks(k)).filter(([,v])=>v==="X").map(([n])=>n);
+// P-061: punkty ukryte na życzenie instruktora (dane zostają); widać je tylko, gdy są oznaczone na tej jeździe albo „do poprawy”. Przywrócenie = usunąć z listy.
+const UKRYTE=new Set(["1.2","1.4","1.8","2.4","5.4"]);
 const skill=nr=>(S.META?.slowniki?.umiejetnosci||[]).find(u=>u.nr===nr);
 
 function instWin(d){const ex=(S.INST?.wyjatki||[]).find(e=>e.data===d);if(ex&&Array.isArray(ex.okna))return ex.okna;

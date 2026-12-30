@@ -64,7 +64,7 @@ function dzisHtml(){
   let h=top+kopiaPasek();
   if(hero){const k=S.K[hero.kursant];
     h+=`<section class="hero"><div class="eyebrow">${cur?"Teraz":"Następna jazda"} · ${t2s(hero.od)}–${t2s(hero.od+hero.h*60)}</div><div class="big">${esc(lab(hero.kursant))}</div>
-    <div class="meta">${hero.h} h${hero.rodzaj!=="kurs"?" · "+hero.rodzaj:""}${k&&k.kategoria!=="OL"&&k.status==="w_trakcie"?` · ma ${saldo(k)} z 30 h`:""}</div>
+    <div class="meta">${hs(hero.h)} h${hero.rodzaj!=="kurs"?" · "+hero.rodzaj:""}${k&&k.kategoria!=="OL"&&k.status==="w_trakcie"?` · ma ${hs(saldo(k))} z 30 h`:""}</div>
     ${k&&doPop(k).length?`<div class="note">Do poprawy: ${doPop(k).map(n=>esc(n+" "+(skill(n)?.nazwa||""))).join(", ")}</div>`:""}
     ${hero.uwagi?`<div class="note">${esc(hero.uwagi)}</div>`:""}
     <div class="hero-act"><button class="btn lg tj" data-act="openK" data-id="${hero.kursant}" data-tab="tryb" data-j="${hero.id}">${IC_PLAY} Tryb jazdy</button><button class="btn lg kt" data-act="openK" data-id="${hero.kursant}">Karta</button><button class="btn lg okb" data-act="quickDone" data-id="${hero.id}">✓ Odbyta</button></div></section>`}
@@ -72,8 +72,8 @@ function dzisHtml(){
     h+=`<section class="hero empty"><div class="eyebrow">${pv?dz+" · "+t2s(nm):"Dziś"}</div><div class="big">${js.length?(pv?"Wszystkie jazdy zamknięte":"Jazdy na dziś zamknięte"):(pv?"Brak jazd w tym dniu":dz+" brak jazd")}</div>${fut?`<div class="meta muted">Następna: ${DNI[dow(fut.data)]} ${fd(fut.data)}, ${t2s(fut.od)} · ${esc(lab(fut.kursant))}</div>`:""}</section>`}
   const cz=Object.values(S.J).filter(j=>j.status===CZEKA),czK=new Set(cz.map(j=>j.kursant)).size;
   if(cz.length)h+=`<button class="czbar" data-act="wiad"><span class="grow"><b>Czeka na odpowiedź: ${ileTerm(cz.length)}</b><br><span class="small">${czK===1?"1 kursant":czK+" kursantów"} · SMS z terminami w Wiadomościach</span></span><span class="cnt">${cz.length}</span><span aria-hidden="true">›</span></button>`;
-  if(open.length)h+=`<section class="block"><div class="block-h"><h2>Do zamknięcia</h2><span class="count">${open.length}</span></div><p class="hint">Jazdy, których termin minął, a nie mają jeszcze statusu.</p><div class="list">${open.map(j=>`<div class="crow"><span class="w">${fdl(j.data)} ${t2s(j.od)} · ${esc(lab(j.kursant))}</span><button class="btn sm okb" data-act="quickDone" data-id="${j.id}">✓ Odbyta</button><button class="btn sm" data-act="openJ" data-id="${j.id}">Więcej</button><span class="s">${j.h} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}${j.status==="propozycja"?" · niezatwierdzona propozycja":j.status===CZEKA?" · kursant nie potwierdził":""}</span></div>`).join("")}</div></section>`;
-  h+=`<section class="block"><div class="block-h"><h2>Plan dnia</h2><span class="muted num">${ileJazd(js.length)} · ${sumH(js)} h</span></div>${js.length?listaDnia(d):`<p class="hint">Brak jazd zaplanowanych ${pv?"w tym dniu":"na dziś"}.</p>`}</section>`;
+  if(open.length)h+=`<section class="block"><div class="block-h"><h2>Do zamknięcia</h2><span class="count">${open.length}</span></div><p class="hint">Jazdy, których termin minął, a nie mają jeszcze statusu.</p><div class="list">${open.map(j=>`<div class="crow"><span class="w">${fdl(j.data)} ${t2s(j.od)} · ${esc(lab(j.kursant))}</span><button class="btn sm okb" data-act="quickDone" data-id="${j.id}">✓ Odbyta</button><button class="btn sm" data-act="openJ" data-id="${j.id}">Więcej</button><span class="s">${hs(j.h)} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}${j.status==="propozycja"?" · niezatwierdzona propozycja":j.status===CZEKA?" · kursant nie potwierdził":""}</span></div>`).join("")}</div></section>`;
+  h+=`<section class="block"><div class="block-h"><h2>Plan dnia</h2><span class="muted num">${ileJazd(js.length)} · ${hs(sumH(js))} h</span></div>${js.length?listaDnia(d):`<p class="hint">Brak jazd zaplanowanych ${pv?"w tym dniu":"na dziś"}.</p>`}</section>`;
   const wm=weekMin(monday(d));
   if(wm.length)h+=`<details class="block"><summary style="cursor:pointer;font-weight:700;color:var(--bad)">Bez żadnej jazdy w tym tygodniu: ${wm.length}</summary><div class="list" style="margin-top:6px">${wm.map(x=>`<button class="krow" data-act="openK" data-id="${x.k.id}"><span class="kname">${esc(lab(x.k.id))}</span><span class="kwarn">0 jazd${x.brak?" · brak dostępności":""}</span></button>`).join("")}</div></details>`;
   return h}
@@ -101,8 +101,8 @@ function kursanciHtml(){
     const s=saldo(k),n=nastepna(k),dp=doPop(k).length,nc=czekaOf(k.id).length;
     let side;
     if(k.status==="w_trakcie")side=`<span class="khours num">${s}<small> / 30 h</small></span>`;
-    else if(k.status==="ukonczony")side=`<span class="khours num">+${dodat(k)}<small> h dod.</small></span>`;
-    else side=`<span class="khours num">${uMnie(k)}<small> h</small></span>`;
+    else if(k.status==="ukonczony")side=`<span class="khours num">+${hs(dodat(k))}<small> h dod.</small></span>`;
+    else side=`<span class="khours num">${hs(uMnie(k))}<small> h</small></span>`;
     const sub=[n?`następna ${fdl(n.data)}, ${t2s(n.od)}${n.status==="propozycja"?" (propozycja)":n.status===CZEKA?" (czeka na kursanta)":""}`:"brak zaplanowanej jazdy",k.status==="w_trakcie"&&!k.dostepnosc?"brak dostępności":""].filter(Boolean).join(" · ");
     return `<button class="krow" data-act="openK" data-id="${k.id}"><span><span class="kname">${esc(k.imie||k.id)} <span class="kl">${esc(k.litery)}</span></span><br><span class="ksub">${sub}</span></span><span>${side}${dp?`<br><span class="kwarn">${dp} do poprawy</span>`:""}${nc?`<br><span class="kczk">czeka na odp.: ${nc}</span>`:""}</span>${k.status==="w_trakcie"?barHtml(k)+`<span class="kdays">${daysHtml(k)}</span>`:""}</button>`}).join("")+`</div></section>`;
   return h}
@@ -121,10 +121,10 @@ function grafikHtml(){
   if(S.genOpen)h+=genHtml();
   h+=`<div class="wstrip"><button class="nav" data-act="week" data-n="-7" aria-label="Poprzedni tydzień">‹</button>`;
   for(let i=0;i<7;i++){const d=addD(mon,i),I=dayInfo(d),off=!I.iw.length&&!I.a.length;
-    h+=`<button class="dchip${off?" off":""}${d<today()?" past":""}${d===today()?" today":""}" data-act="pickDay" data-d="${d}" aria-pressed="${d===S.day}" aria-label="${DNI[i]} ${fd(d)}, ${I.h} h${I.gaps?", luki":""}">${I.gaps?`<span class="mk2"></span>`:""}${I.prop?`<span class="mk3"></span>`:""}<span class="dn">${DN[i]}</span><span class="dd">${pISO(d).getDate()}</span><span class="dh">${off?"wolne":I.h+" h"}</span></button>`}
+    h+=`<button class="dchip${off?" off":""}${d<today()?" past":""}${d===today()?" today":""}" data-act="pickDay" data-d="${d}" aria-pressed="${d===S.day}" aria-label="${DNI[i]} ${fd(d)}, ${hs(I.h)} h${I.gaps?", luki":""}">${I.gaps?`<span class="mk2"></span>`:""}${I.prop?`<span class="mk3"></span>`:""}<span class="dn">${DN[i]}</span><span class="dd">${pISO(d).getDate()}</span><span class="dh">${off?"wolne":I.h+" h"}</span></button>`}
   h+=`<button class="nav" data-act="week" data-n="7" aria-label="Następny tydzień">›</button></div>`;
   const wj=Object.values(S.J).filter(j=>j.data>=mon&&j.data<=sun&&j.status!=="odwołana"),pr=wj.filter(j=>j.status==="propozycja"),wm=weekMin(mon);
-  h+=`<div class="wsum"><span class="num">Tydzień: ${ileJazd(wj.length)} · ${sumH(wj)} h</span>${mon!==monday(today())?`<button class="btn ghost sm" data-act="weekToday">Wróć do bieżącego tygodnia</button>`:""}</div>`;
+  h+=`<div class="wsum"><span class="num">Tydzień: ${ileJazd(wj.length)} · ${hs(sumH(wj))} h</span>${mon!==monday(today())?`<button class="btn ghost sm" data-act="weekToday">Wróć do bieżącego tygodnia</button>`:""}</div>`;
   const czw=wj.filter(j=>j.status===CZEKA);
   if(czw.length)h+=`<div class="banner row"><span class="grow">${ileTerm(czw.length)} w tym tygodniu czeka na odpowiedź kursanta.</span><button class="btn sm" data-act="wiad">Wiadomości</button></div>`;
   if(pr.length)h+=`<div class="banner info row"><span class="grow">${ileProp(pr.length)} w tym tygodniu ${pr.length===1||pr.length>=5&&!(pr.length%10>=2&&pr.length%10<=4&&!(pr.length%100>=12&&pr.length%100<=14))?"czeka":"czekają"} na zatwierdzenie.</span><button class="btn sm pri" data-act="genApproveWeek">Zatwierdź tydzień</button></div>`;
@@ -137,7 +137,7 @@ function dayView(d){
   const odw=Object.values(S.J).filter(j=>j.data===d&&j.status==="odwołana").sort((a,b)=>a.od-b.od);
   // P-022: faktyczny początek i koniec jazd dnia (z propozycjami i „czeka na kursanta”), bez jazd – godziny pracy
   const jSt=I.a.length?Math.min(...I.a.map(j=>j.od)):0,jEn=I.a.length?Math.max(...I.a.map(j=>j.od+j.h*60)):0;
-  const meta=I.a.length?`· jazdy ${t2s(jSt)}–${t2s(jEn)} · <b class="dsum num${I.h>10?" over":""}">${I.h}h</b>`:I.iw.length?"· brak jazd (praca "+I.iw.map(wtxt).join(", ")+")":"· wolne"+(ex?.powod?" · "+esc(ex.powod):"");
+  const meta=I.a.length?`· jazdy ${t2s(jSt)}–${t2s(jEn)} · <b class="dsum num${I.h>10?" over":""}">${hs(I.h)}h</b>`:I.iw.length?"· brak jazd (praca "+I.iw.map(wtxt).join(", ")+")":"· wolne"+(ex?.powod?" · "+esc(ex.powod):"");
   let h=`<div class="dhead"><h2>${DN[dow(d)]} ${fd(d)}</h2><span class="meta num">${meta}</span></div>`;
   if(dw.length)h+=`<div class="wbox">${dw.map(w=>`<div class="wl">${esc(w)}</div>`).join("")}</div>`;
   let oh="";if(odw.length){const open=S.odwOpen&&S.odwOpen[d];oh=`<button class="btn ghost sm odwbtn" data-act="toggleOdw" data-d="${d}">${open?"▾":"▸"} Odwołane (${odw.length})</button>`;if(open)oh+=`<section class="block"><div class="list">${odw.map(lesHtml).join("")}</div></section>`}
@@ -158,7 +158,7 @@ function gridHtml(d,I){
     if(x.brk){h+=`<div class="brkz" style="top:${y(s)}px;height:${(x.brk*PX).toFixed(1)}px">przerwa ${dur(x.brk)}</div>`;s+=x.brk;if(e<=s)continue}  // BUG-014 / P-022: przerwa + reszta jako luka
     h+=`<div class="gapz" style="top:${y(s)+2}px;height:${((e-s)*PX-4).toFixed(1)}px">luka ${dur(e-s)}</div>`}
   a.forEach(j=>{const nw=check(j).w.length,cls=j.status==="odbyta"?" done":j.status==="propozycja"?" prop":j.status===CZEKA?" czk":"";
-    h+=`<button class="blk${cls}${j.h===1?" short":""}" data-act="openJ" data-id="${j.id}" style="top:${(+y(j.od)+2).toFixed(1)}px;height:${(j.h*60*PX-4).toFixed(1)}px"><span class="bt">${t2s(j.od)}–${t2s(j.od+j.h*60)}${nw?`<span class="warn">${IC_WARN} ${nw}</span>`:""}</span><span class="bn">${esc(lab(j.kursant))}</span><span class="bi">${j.rodzaj!=="kurs"?j.rodzaj:""}${j.uwagi?(j.rodzaj!=="kurs"?" · ":"")+esc(j.uwagi):""}</span><span class="bh">${j.status==="odbyta"?"✓ ":""}${j.h} h</span></button>`});
+    h+=`<button class="blk${cls}${j.h<=1?" short":""}" data-act="openJ" data-id="${j.id}" style="top:${(+y(j.od)+2).toFixed(1)}px;height:${(j.h*60*PX-4).toFixed(1)}px"><span class="bt">${t2s(j.od)}–${t2s(j.od+j.h*60)}${nw?`<span class="warn">${IC_WARN} ${nw}</span>`:""}</span><span class="bn">${esc(lab(j.kursant))}</span><span class="bi">${j.rodzaj!=="kurs"?j.rodzaj:""}${j.uwagi?(j.rodzaj!=="kurs"?" · ":"")+esc(j.uwagi):""}</span><span class="bh">${j.status==="odbyta"?"✓ ":""}${hs(j.h)} h</span></button>`});
   if(d===today()){const nmn=nowMin();if(nmn>=st&&nmn<=en)h+=`<div class="now" style="top:${y(nmn)}px"></div>`}
   return h+`</div>`}
 

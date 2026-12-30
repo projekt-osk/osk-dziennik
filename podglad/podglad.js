@@ -37,7 +37,7 @@ function pgTydHtml(){const mon=S.week,T=tydDni(mon),TY=36,y=m=>((m-T.st)/60*TY).
     <table class="mini"><tr><td>Data</td><td>${DNI[dow(j.data)]} ${fdy(j.data)}</td></tr><tr><td>Godziny</td><td class="num">${t2s(j.od)}–${t2s(konJ(j))} (${hJ(j)} h)</td></tr><tr><td>Rodzaj</td><td>${esc(j.rodzaj||"")}</td></tr><tr><td>Status</td><td>${pill(j.status)}</td></tr></table>
     ${S.K[j.kursant]?`<button class="btn sm" style="margin-top:8px" data-act="pk" data-id="${esc(j.kursant)}">Karta kursanta ›</button>`:""}</div>`;
   return `<section class="card tyd"><div class="sec-h"><div><b>Tydzień ${fd(mon)} – ${fdy(T.sun)}</b><br><span class="small muted num">OSK Kowalik ${hs(sumH(kow.map(j=>({h:hJ(j)}))))} h (odbyte ${hs(sumH(kow.filter(j=>j.status==="odbyta").map(j=>({h:hJ(j)}))))} h)</span></div>
-    <div class="row noprint"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button>${mon!==monday(today())?`<button class="btn sm" data-act="tydNav" data-n="0" aria-label="Wróć do bieżącego tygodnia">Bieżący</button>`:""}<button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
+    <div class="row noprint pgtn"><button class="btn sm" data-act="tydNav" data-n="-7" aria-label="Poprzedni tydzień">‹</button><button class="btn sm" data-act="tydNav" data-n="0" aria-label="Wróć do bieżącego tygodnia"${mon===monday(today())?" disabled":""}>Bieżący</button><button class="btn sm" data-act="tydNav" data-n="7" aria-label="Następny tydzień">›</button></div></div>
     ${g}${det}
     <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="tydPdf">Pobierz PDF</button></div>
     <p class="gridnote noprint">Dotknij jazdy, aby zobaczyć szczegóły.</p></section>`}

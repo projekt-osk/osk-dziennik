@@ -6,7 +6,7 @@ await przypadek("P-050: nowy kursant z 7,5 h i jazda 1,5 h – zapis, saldo, edy
   await start({ data: "2026-11-25T10:00" });
   await zakladka("kursanci");
   await klik('[data-act="newK"]');
-  await wpisz("#nk-im", "Ala"); await wpisz("#nk-lit", "Te"); await wpisz("#nk-h", "7.5");
+  await wpisz("#nk-im", "Ala"); await wpisz("#nk-lit", "Te"); await wpisz("#nk-h", "7.5"); await strona().check("#nk-mnie");
   await klik('[data-act="saveNewK"]');
   const k = Object.values(stanSerwera().kursanci).find((x) => x.imie === "Ala");
   assert.equal(k.saldo_przed, 7.5);
@@ -71,7 +71,7 @@ await przypadek("P-050: ćwiartki – czas 1,25 h i godziny kursanta (wcześniej
   await start({ data: "2026-11-25T10:00" });
   await zakladka("kursanci");
   await klik('[data-act="newK"]');
-  await wpisz("#nk-im", "Ola"); await wpisz("#nk-lit", "Te"); await wpisz("#nk-h", "7.25");
+  await wpisz("#nk-im", "Ola"); await wpisz("#nk-lit", "Te"); await wpisz("#nk-h", "7.25"); await strona().check("#nk-mnie");
   await klik('[data-act="saveNewK"]');
   const id = Object.values(stanSerwera().kursanci).find((x) => x.imie === "Ola").id;
   assert.equal(saldo(id), 7.25);

@@ -17,7 +17,7 @@ await przypadek("P-044: zmiana kategorii w „Nowy kursant” nie kasuje pól; O
   const s = stanSerwera();
   const k = s.kursanci.OK_001;
   assert.ok(k, "brak OK_001");
-  assert.equal(k.kategoria, "OK"); assert.equal(k.status, "OK"); assert.equal(k.saldo_przed, 4);
+  assert.equal(k.kategoria, "OK"); assert.equal(k.status, "OK"); assert.equal(k.saldo_przed, 0); assert.deepEqual(k.jazdy_inni, [{ id: 1, h: 4 }]); // P-058
   assert.equal(s.ustawienia.meta.nastepne_id.OK, 2);
 });
 

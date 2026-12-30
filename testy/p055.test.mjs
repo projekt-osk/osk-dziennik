@@ -10,7 +10,7 @@ await przypadek("P-055: komentarze w pg_kursanci i na stronie podglądu; po ✓ 
     j("J_0901", "2026-12-20", "ID_002"); j("J_0902", "2026-12-22", "ID_002"); j("J_0903", "2026-12-28", "ID_002"); j("J_0904", "2026-12-29", "ID_002", "odwołana"); j("J_0905", "2026-12-21", "ID_001");
     saveK(S.K.ID_001, (c) => { delete c.osk_kowalik; c.oznaczenia = { [u[0]]: [["J_0905", "X", "OBCY"]] }; });
     saveK(S.K.ID_002, (c) => { c.osk_kowalik = true; c.oznaczenia = {
-      [u[0]]: [["J_0903", "X", "nowszy <b>"], ["J_0901", "X", "STARY"], ["J_0902", "V"], ["J_0904", "X", "ODWOLANA"]],
+      [u[0]]: [["J_0903", "X", "za późno hamuje przed pasami <b>, nie patrzy w lusterko"], ["J_0901", "X", "STARY"], ["J_0902", "V"], ["J_0904", "X", "ODWOLANA"]],
       [u[1]]: [["J_0901", "X", "pierwszy"], ["J_0902", "X", "drugi"]], [u[2]]: [["J_0902", "X"]] }; });
     return u;
   });
@@ -18,7 +18,7 @@ await przypadek("P-055: komentarze w pg_kursanci i na stronie podglądu; po ✓ 
   let k = stanSerwera().pg_kursanci.ID_002;
   assert.equal(k.doPoprawy.length, 3);
   assert.deepEqual(k.komentarze.map((x) => [x.um.split(" ")[0], x.data, x.txt]),
-    [[nr[0], "2026-12-28", "nowszy <b>"], [nr[1], "2026-12-22", "drugi"], [nr[1], "2026-12-20", "pierwszy"]]);
+    [[nr[0], "2026-12-28", "za późno hamuje przed pasami <b>, nie patrzy w lusterko"], [nr[1], "2026-12-22", "drugi"], [nr[1], "2026-12-20", "pierwszy"]]);
   const s = JSON.stringify([stanSerwera().pg_kursanci, stanSerwera().pg_jazdy]);
   for (const x of ["OBCY", "TAJNE", "STARY", "ODWOLANA"]) assert.ok(!s.includes(x), x);
   const pg = JSON.stringify({ pg_jazdy: stanSerwera().pg_jazdy, pg_kursanci: stanSerwera().pg_kursanci });
@@ -32,7 +32,7 @@ await przypadek("P-055: komentarze w pg_kursanci i na stronie podglądu; po ✓ 
       listen:(c,ok)=>{setTimeout(()=>ok(Object.entries(D[c]).map(([id,d])=>({id,...d}))));return()=>{}}};dispatchEvent(new Event("pg-fb"));` }));
   await P.goto("https://osk.test/podglad/index.html"); await P.waitForSelector(".tyd");
   await klik('[data-act="tab"][data-v="kursanci"]'); await klik('[data-act="pk"][data-id="ID_002"]');
-  assert.deepEqual(await P.locator(".pgpop .kom").allInnerTexts(), ["28.12 nowszy <b>", "22.12 drugi", "20.12 pierwszy"]);
+  assert.deepEqual(await P.locator(".pgpop .pgkom").allInnerTexts(), ["za późno hamuje przed pasami <b>, nie patrzy w lusterko (28.12)", "drugi (22.12)", "pierwszy (20.12)"]);
   assert.equal(await P.locator(".pgpop-r").count(), 3);
   assert.ok(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "przewijanie w poziomie");
   if (process.env.OSK_PODGLAD) await zrzut("p055");

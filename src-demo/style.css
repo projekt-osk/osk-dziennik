@@ -271,9 +271,6 @@ table.sk{border-collapse:separate;border-spacing:0;font-size:14.5px;min-width:10
 .sheet h2{font-size:23px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid2 .full{grid-column:1/-1}
-.durs{display:flex;gap:6px}
-.durs button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;min-height:46px;font-weight:700;font-size:17px}
-.durs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 4px 16px rgb(0 0 0 / .25)}
 @media (max-width:440px){.grid2{grid-template-columns:1fr}.two{grid-template-columns:1fr}.wday{grid-template-columns:1fr}.wday .dn{padding-top:0}.sk .st{min-width:150px;max-width:170px;font-size:13.5px}.hero .big{font-size:28px}}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}

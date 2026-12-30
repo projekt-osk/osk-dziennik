@@ -11,7 +11,7 @@ function tydHtml(){
   const wj=Object.values(S.J).filter(j=>j.data>=mon&&j.data<=sun&&j.status!=="odwołana");
   const odb=sumH(wj.filter(j=>j.status==="odbyta")),plan=sumH(wj),ko=Object.values(S.KO||{}).filter(k=>k.data>=mon&&k.data<=sun),gw=gotSuma(wj);
   const open=!!S.tydOpen;
-  let h=`<section class="card tyd"><button class="tydh" data-act="tydToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Tydzień ${fd(mon)} – ${fd(sun)}</b><br><span class="small muted num">przepracowane ${odb} h / ${plan} h w planie · paliwo ${zl(sumKo(ko,"Paliwo"))} · inne ${zl(sumKo(ko,"Inne"))}${gw>0?` · gotówka ${zl(gw)}`:""}</span></span></button>`;
+  let h=`<section class="card tyd"><button class="tydh" data-act="tydToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Tydzień ${fd(mon)} – ${fd(sun)}</b><br><span class="small muted num">przepracowane ${hs(odb)} h / ${hs(plan)} h w planie · paliwo ${zl(sumKo(ko,"Paliwo"))} · inne ${zl(sumKo(ko,"Inne"))}${gw>0?` · gotówka ${zl(gw)}`:""}</span></span></button>`;
   if(!open)return h+`</section>`;
   let[st,en]=tydZakres(D);wj.forEach(j=>{st=Math.min(st,Math.floor(j.od/60)*60);en=Math.max(en,Math.ceil(konJ(j)/60)*60)});en=Math.min(en,1440);
   const wk=i=>vis[i]?"":" tyzw";  // zwinięty dzień weekendu – na telefonie w pionie ukryty (przycisk pod siatką)
@@ -28,7 +28,7 @@ function tydHtml(){
     wj.filter(j=>j.data===d).forEach(j=>{const cls=j.status==="propozycja"?" prop":j.status===CZEKA?" czk":"";
       c+=`<button class="tyb${cls}" data-act="openJ" data-id="${j.id}" style="top:${(+y(j.od)+1).toFixed(1)}px;height:${(j.h*TY_H-2).toFixed(1)}px"><b class="tyful">${esc(lab(j.kursant))}</b><b class="tysh">${esc(labS(j.kursant))}</b><span class="tyful">${t2s(j.od)}–${t2s(konJ(j))}</span><span class="tysh">${tK(j.od)}–<wbr>${tK(konJ(j))}</span></button>`});
     g+=c+`</div>`});
-  g+=`<div class="tyr0">Suma h</div>`+D.map((d,i)=>`<div class="tyr num${wk(i)}">${vis[i]?(sumH(wj.filter(j=>j.data===d))||""):""}</div>`).join("");
+  g+=`<div class="tyr0">Suma h</div>`+D.map((d,i)=>`<div class="tyr num${wk(i)}">${vis[i]?hs(sumH(wj.filter(j=>j.data===d))||""):""}</div>`).join("");
   if(gw>0)g+=`<div class="tyr0">Gotówka</div>`+D.map((d,i)=>{const x=vis[i]?gotSuma(wj.filter(j=>j.data===d)):0;return `<div class="tyr num${wk(i)}">${x?zl(x):""}</div>`}).join("");
   g+=`<div class="tyr0">Koszty</div>`+D.map((d,i)=>{if(!vis[i])return `<div class="tyr tyzw"></div>`;const l=ko.filter(k=>k.data===d).sort((a,b)=>a.id<b.id?-1:1);
     return `<div class="tyr tyk">${l.map(k=>`<button class="tykc" data-act="kosztOpen" data-id="${k.id}">${k.rodzaj==="Paliwo"?"Paliwo":"Inne"} ${zl(k.kwota)}${k.notatka?`<small>${esc(k.notatka)}</small>`:""}</button>`).join("")}<button class="tyadd" data-act="kosztOpen" data-d="${d}" aria-label="Dodaj koszt: ${DNI[i]} ${fd(d)}">+</button></div>`}).join("");
@@ -56,10 +56,10 @@ function rejDane(ym){const[y,m]=ym.split("-").map(Number),n=new Date(y,m,0).getD
 // karta rejestru (HTML)
 function rejKartaHtml(R){const f=(l,v)=>`<div class="rejf"><span>${l}</span>${v?`<b class="rejv">${esc(v)}</b>`:"<i></i>"}</div>`;
   return `<div class="rejk">${f("Nazwa firmy:",R.firma)}${f("Adres:",R.adres)}<h4>${R.tyt}</h4>${f("Imię i nazwisko zleceniobiorcy:","")}
-  <table class="rejt"><thead><tr><th colspan="2">Dzień</th><th>Liczba godzin realizacji zlecenia</th><th>Podpis zleceniobiorcy</th><th>Podpis zleceniodawcy</th></tr></thead><tbody>${R.dni.map(x=>`<tr${dow(x.d)>4?' class="we"':""}><td class="dn">${+x.d.slice(8)}</td><td class="dd">${DNK[dow(x.d)]}</td><td class="num">${x.h||""}</td><td></td><td></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Suma:</td><td class="num">${R.suma}</td><td></td><td></td></tr></tfoot></table></div>`}
+  <table class="rejt"><thead><tr><th colspan="2">Dzień</th><th>Liczba godzin realizacji zlecenia</th><th>Podpis zleceniobiorcy</th><th>Podpis zleceniodawcy</th></tr></thead><tbody>${R.dni.map(x=>`<tr${dow(x.d)>4?' class="we"':""}><td class="dn">${+x.d.slice(8)}</td><td class="dd">${DNK[dow(x.d)]}</td><td class="num">${x.h?hs(x.h):""}</td><td></td><td></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Suma:</td><td class="num">${hs(R.suma)}</td><td></td><td></td></tr></tfoot></table></div>`}
 const rejMies=()=>S.rejM||today().slice(0,7);
 function rejHtml(){const ym=rejMies(),R=rejDane(ym),open=!!S.rejOpen;
-  let h=`<section class="card rejcard"><button class="tydh noprint" data-act="rejToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Rejestr godzin</b><br><span class="small muted">${MIES[R.m-1]} ${R.y} · liczba godzin ${R.suma}</span></span></button>`;
+  let h=`<section class="card rejcard"><button class="tydh noprint" data-act="rejToggle" aria-expanded="${open}"><span class="grow"><b>${open?"▾":"▸"} Rejestr godzin</b><br><span class="small muted">${MIES[R.m-1]} ${R.y} · liczba godzin ${hs(R.suma)}</span></span></button>`;
   if(!open)return h+`</section>`;
   return h+`<div class="sec-h noprint" style="margin-top:10px"><span></span><div class="row"><button class="btn sm" data-act="rejNav" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><b class="num">${MIES[R.m-1]} ${R.y}</b><button class="btn sm" data-act="rejNav" data-n="1" aria-label="Następny miesiąc">›</button></div></div>
   <p class="small muted noprint">Liczą się tylko jazdy odbyte (bez odwołanych, propozycji i „czeka na kursanta”). Korekta – popraw jazdę w grafiku.</p>
@@ -92,8 +92,8 @@ function rejCanvas(R){const W=1240,H=1754,c=document.createElement("canvas");c.w
   g.fillText("Liczba godzin",mid(2),y0+hh/2-13);g.fillText("realizacji zlecenia",mid(2),y0+hh/2+13);
   g.fillText("Podpis zleceniobiorcy",mid(3),y0+hh/2);g.fillText("Podpis zleceniodawcy",mid(4),y0+hh/2);
   y+=hh;
-  R.dni.forEach(x=>{F(22);g.textAlign="center";g.fillText(String(+x.d.slice(8)),mid(0),y+rh/2);g.fillText(DNK[dow(x.d)],mid(1),y+rh/2);if(x.h)g.fillText(String(x.h),mid(2),y+rh/2);y+=rh});
-  F(22,1);g.textAlign="center";g.fillText("Suma:",(X[0]+X[2])/2,y+rh/2);g.fillText(String(R.suma),mid(2),y+rh/2);y+=rh;
+  R.dni.forEach(x=>{F(22);g.textAlign="center";g.fillText(String(+x.d.slice(8)),mid(0),y+rh/2);g.fillText(DNK[dow(x.d)],mid(1),y+rh/2);if(x.h)g.fillText(hs(x.h),mid(2),y+rh/2);y+=rh});
+  F(22,1);g.textAlign="center";g.fillText("Suma:",(X[0]+X[2])/2,y+rh/2);g.fillText(hs(R.suma),mid(2),y+rh/2);y+=rh;
   const yb=y0+hh+n*rh,ye=y;g.lineWidth=1.5;g.beginPath();
   [y0,y0+hh,yb,ye].forEach(v=>{g.moveTo(X[0],v);g.lineTo(X[5],v)});
   for(let i=1;i<=n;i++){const v=y0+hh+i*rh;g.moveTo(X[0],v);g.lineTo(X[5],v)}
@@ -126,7 +126,7 @@ function tydCanvas(mon){
   const fit=(t,w)=>{if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
   const M=60,LW=96,TW=W-2*M-LW,CW=TW/dni.length;
   F(38,1);g.textAlign="left";g.fillText("Karta tygodnia "+fd(mon)+" – "+fdy(sun),M,56);
-  F(23);g.fillText(`Przepracowane ${odb} h / ${plan} h w planie  ·  Paliwo ${zl(sumKo(ko,"Paliwo"))}  ·  Inne koszty ${zl(sumKo(ko,"Inne"))}${GW>0?`  ·  Gotówka ${zl(GW)}`:""}`,M,104);
+  F(23);g.fillText(`Przepracowane ${hs(odb)} h / ${hs(plan)} h w planie  ·  Paliwo ${zl(sumKo(ko,"Paliwo"))}  ·  Inne koszty ${zl(sumKo(ko,"Inne"))}${GW>0?`  ·  Gotówka ${zl(GW)}`:""}`,M,104);
   // wiersz Koszty: wysokość zależna od liczby wpisów
   const kl=dni.map(d=>ko.filter(k=>k.data===d).sort((a,b)=>a.id<b.id?-1:1)),maxK=Math.max(1,...kl.map(l=>l.length)),KH=Math.min(150,10+maxK*28),SH=40,HR=38;
   const y0=130,gy=y0+HR,gh=H-M-SH-GH-KH-gy,TH=gh/((en-st)/60),yy=m=>gy+(m-st)/60*TH,x0=M+LW;
@@ -151,7 +151,7 @@ function tydCanvas(mon){
   g.moveTo(M,y0);g.lineTo(M,ye);for(let i=0;i<=dni.length;i++){g.moveTo(x0+i*CW,y0);g.lineTo(x0+i*CW,ye)}g.stroke();
   // Suma h, Koszty
   F(20,1);g.textAlign="center";g.fillText("Suma h",M+LW/2,ys-SH/2);g.fillText("Koszty",M+LW/2,yk+KH/2);if(GH)g.fillText("Gotówka",M+LW/2,ys+GH/2);
-  dni.forEach((d,i)=>{const sh=sumH(wj.filter(j=>j.data===d));F(22,1);g.textAlign="center";if(sh)g.fillText(String(sh),x0+(i+.5)*CW,ys-SH/2);
+  dni.forEach((d,i)=>{const sh=sumH(wj.filter(j=>j.data===d));F(22,1);g.textAlign="center";if(sh)g.fillText(hs(sh),x0+(i+.5)*CW,ys-SH/2);
     if(GH){const gd=gotSuma(wj.filter(j=>j.data===d));if(gd)g.fillText(zl(gd),x0+(i+.5)*CW,ys+GH/2)}
     F(18);g.textAlign="left";kl[i].forEach((k,r)=>g.fillText(fit((k.rodzaj==="Paliwo"?"Paliwo ":"Inne ")+zl(k.kwota)+(k.notatka?" – "+k.notatka:""),CW-16),x0+i*CW+8,yk+20+r*28))});
   return c}

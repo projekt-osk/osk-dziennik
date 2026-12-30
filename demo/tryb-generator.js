@@ -28,7 +28,7 @@ function trybHtml(k){
   const nMarked=U.filter(u=>cur(u.nr)).length;
   if(!S.tf)S.tf=dp.length?"pop":"cw";
   let h=`<section class="block tj-head"><label class="field"><span class="lbl">Jazda</span><select id="tj-sel" data-ch="tj">${opts.map(o=>optHtml(o,j.id)).join("")}</select></label>
-    <div class="row small muted" style="margin-top:6px"><span>${j.h} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}</span><span>·</span><span>${j.status==="odbyta"?"✓ odbyta":j.status}</span><span>·</span><span>zaznaczono ${nMarked}</span></div></section>`;
+    <div class="row small muted" style="margin-top:6px"><span>${hs(j.h)} h${j.rodzaj!=="kurs"?" · "+j.rodzaj:""}</span><span>·</span><span>${j.status==="odbyta"?"✓ odbyta":j.status}</span><span>·</span><span>zaznaczono ${nMarked}</span></div></section>`;
   // umiejętności
   const F=[["pop",`Do poprawy ${dp.length}`],["cw","Ćwiczenia"],["ob","Obserwacje"],["mark","Ta jazda "+nMarked]];
   const q=norm(S.tq||"");
@@ -121,8 +121,8 @@ function generuj(from,to){
   const ord=()=>studs.slice().sort(mix?((a,b)=>mix[a.id]-mix[b.id]):((a,b)=>hrs(a)-hrs(b)||rnd[a.id]-rnd[b.id]));
   const dayL=d=>all.filter(j=>j.data===d);
   const has=(k,d)=>all.some(j=>j.kursant===k.id&&j.data===d);
-  function durs(k,d){const rem=30-hrs(k);if(rem<=0)return[];if(rem===1)return[1];const b=before(k,d);
-    let o=[2,3].filter(x=>rem-x>=0&&rem-x!==1&&(x<3||b>=8));if(rem===3&&b>=8)o=[3];return o}
+  function durs(k,d){const rem=30-hrs(k);if(rem<=0)return[];if(rem<2||rem>2&&rem<3)return[rem];const b=before(k,d); // P-050: niepełna końcówka (np. 1,5 / 2,25 h) jedną jazdą
+    let o=[2,3].filter(x=>rem-x>=0&&(rem-x===0||rem-x>1)&&(x<3||b>=8));if(rem===3&&b>=8)o=[3];return o}
   function tryDay(d,L,ext){
     const day=dayL(d),fixed=day.filter(j=>j.fixed),mov=[...day.filter(j=>!j.fixed),L];
     if(sumH(day)+L.h>(ext?11:10))return null;
@@ -223,18 +223,18 @@ function czekaHtml(){const z=czekaZakres();if(!z)return "";const o=!!S.czOpen;
   return h+`<label class="field" style="margin-top:8px"><span class="lbl">Status jazd</span><select id="c-st" data-ch="c-st">${CZ_ST.map(([v,t])=>`<option value="${v}"${v===z.st?" selected":""}>${t}</option>`).join("")}</select></label>
     <div class="grid2" style="margin-top:8px"><label class="field"><span class="lbl">Od</span><input type="date" id="c-od" value="${z.od}" data-ch="c-od"></label><label class="field"><span class="lbl">Do</span><input type="date" id="c-do" value="${z.do}" data-ch="c-do"></label></div>
     <label class="field"><span class="lbl">Kursant</span><select id="c-k" data-ch="c-k"><option value="">Wszyscy</option>${z.ids.map(id=>`<option value="${id}"${id===z.kid?" selected":""}>${esc(lab(id))}</option>`).join("")}</select></label>
-    <div class="row" style="margin-top:8px"><span class="pill ${z.l.length?"warn":""}">Do usunięcia: ${ileJazd(z.l.length)} · ${sumH(z.l)} h</span><button class="btn ${S.czDelArm?"warnb":"ghost"}" data-act="czekaDel"${z.l.length?"":" disabled"}>${S.czDelArm?"Na pewno usunąć?":"Usuń te jazdy"}</button></div></div>`}
+    <div class="row" style="margin-top:8px"><span class="pill ${z.l.length?"warn":""}">Do usunięcia: ${ileJazd(z.l.length)} · ${hs(sumH(z.l))} h</span><button class="btn ${S.czDelArm?"warnb":"ghost"}" data-act="czekaDel"${z.l.length?"":" disabled"}>${S.czDelArm?"Na pewno usunąć?":"Usuń te jazdy"}</button></div></div>`}
 function genHtml(){
   const pr=Object.values(S.J).filter(j=>j.status==="propozycja");
   let h=`<div class="card"><div class="sec-h"><h3>Generator propozycji</h3><button class="btn ghost sm" data-act="genToggle" aria-expanded="${!!S.genOpen}">${S.genOpen?"Zwiń ▾":"Otwórz ▸"}</button></div>`;
-  if(pr.length)h+=`<div class="row" style="margin-top:8px"><span class="pill">${ileProp(pr.length)} · ${sumH(pr)} h</span><button class="btn okb sm" data-act="genApprove">Zatwierdź wszystkie</button><button class="btn ${S.genDelArm?"warnb":"ghost"} sm" data-act="genClear">${S.genDelArm?"Na pewno usunąć?":"Usuń wszystkie"}</button></div>`;
+  if(pr.length)h+=`<div class="row" style="margin-top:8px"><span class="pill">${ileProp(pr.length)} · ${hs(sumH(pr))} h</span><button class="btn okb sm" data-act="genApprove">Zatwierdź wszystkie</button><button class="btn ${S.genDelArm?"warnb":"ghost"} sm" data-act="genClear">${S.genDelArm?"Na pewno usunąć?":"Usuń wszystkie"}</button></div>`;
   if(S.genOpen){
     if(!S.genFrom){const nm=addD(monday(today()),7);S.genFrom=S.week&&S.week>today()?S.week:nm;S.genTo=endOfMonth(S.genFrom)}
     h+=`<p class="small muted" style="margin:8px 0">Planuje tylko kursantów w trakcie kursu ze znaną dostępnością. Dopisuje propozycje do istniejących jazd i ich nie przesuwa. Ponowne generowanie zastępuje stare propozycje w tym zakresie. Maksymalnie 2 miesiące kalendarzowe.</p>
     <div class="grid2"><label class="field"><span class="lbl">Od</span><input type="date" id="g-od" value="${S.genFrom}" data-ch="g-od"></label><label class="field"><span class="lbl">Do</span><input type="date" id="g-do" value="${S.genTo}" data-ch="g-do"></label></div>
     <div class="row" style="margin-top:10px"><button class="btn pri" data-act="genGo">Generuj propozycje</button></div>`;
     const R=S.genRes;
-    if(R){h+=`<div class="wbox" style="margin-top:10px"><div class="wl ok">Dodano: ${ileProp(R.created.length)} (${sumH(R.created)} h), ${fdy(R.from)}–${fdy(R.to)}${R.props.length?` · zastąpiono ${R.props.length} starych`:""}.</div>`;
+    if(R){h+=`<div class="wbox" style="margin-top:10px"><div class="wl ok">Dodano: ${ileProp(R.created.length)} (${hs(sumH(R.created))} h), ${fdy(R.from)}–${fdy(R.to)}${R.props.length?` · zastąpiono ${R.props.length} starych`:""}.</div>`;
       R.skipped.forEach(k=>h+=`<div class="wl">${esc(lab(k.id))}: brak dostępności – pominięty</div>`);
       R.warns.forEach(w=>h+=`<div class="wl">${esc(w)}</div>`);h+=`</div>`}
     h+=czekaHtml()}

@@ -1,6 +1,6 @@
 // Service worker OSK (demo) – cache plików aplikacji, praca bez sieci.
 // Nowa wersja (inny BUILD) instaluje się w tle przy otwarciu i obowiązuje od kolejnego otwarcia aplikacji.
-const BUILD = "DEMO-2026.12.27-1";
+const BUILD = "DEMO-2026.12.30-1";
 const PREFIX = "osk-demo-";
 const CACHE = PREFIX + BUILD;
 const SDK = "https://www.gstatic.com/firebasejs/10.14.1/";

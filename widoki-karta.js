@@ -45,7 +45,7 @@ function daneHtml(k){
   if(nx)hero+=`<button class="next" data-act="openJ" data-id="${nx.id}"><span class="lbl">${nx.data<today()?"Niezamknięta jazda":nx.data===today()?"Dzisiejsza jazda":"Najbliższa jazda"}</span><b>${DNI[dow(nx.data)]} ${fd(nx.data)} · ${t2s(nx.od)}–${t2s(nx.od+nx.h*60)}</b><span class="small muted">${hs(nx.h)} h · ${nx.rodzaj}</span></button>`;
   let h=`<section class="card">${hero}</section>`;
   const dp=doPop(k);
-  h+=`<section class="card"><div class="sec-h"><h3>Do poprawy</h3><button class="btn ghost sm" data-act="ktab" data-v="tryb">Tryb jazdy ›</button></div>${dp.length?`<div class="chips" style="margin-top:8px">${dp.map(n=>`<span class="chip np"><b>${n}</b> ${esc(skill(n)?.nazwa||"")}</span>`).join("")}</div>`:`<p class="small muted" style="margin:4px 0 0">Brak – żadna umiejętność nie ma ostatniego oznaczenia ✕.</p>`}</section>`;
+  h+=`<section class="card"><div class="sec-h"><h3>Do poprawy</h3><button class="btn ghost sm" data-act="ktab" data-v="tryb">Tryb jazdy ›</button></div>${dp.length?`<div class="pgpop">${dp.map(n=>`<div class="pgpop-r"><b>${n} ${esc(skill(n)?.nazwa||"")}</b>${pgKom(k,n).map(x=>`<p class="pgkom">${esc(x.txt)} <span class="num">(${fd(x.data)})</span></p>`).join("")}</div>`).join("")}</div>`:`<p class="small muted" style="margin:4px 0 0">Brak – żadna umiejętność nie ma ostatniego oznaczenia ✕.</p>`}</section>`;
   // podsumowania teorii i miejsc
   const T=S.META?.slowniki?.teoria||Object.keys(k.teoria||{}),tn=T.filter(x=>(k.teoria||{})[x]).length;
   const names=[...(S.META?.slowniki?.miejsca||[])];Object.keys(k.miejsca||{}).forEach(n=>{if(!names.includes(n))names.push(n)});

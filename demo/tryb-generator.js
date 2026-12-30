@@ -53,7 +53,7 @@ function trybHtml(k){
     h+=`<div class="sr${lm[u.nr]==="X"?" bad":""}" style="--gc:var(${GRP[g]})"><div class="sn"><span class="nr">${u.nr}</span> ${esc(u.nazwa)}${hs.length?`<span class="hist" aria-label="Poprzednie oznaczenia">${hs.map(x=>`<i class="${x[1]==="V"?"v":"x"}"></i>`).join("")}</span>`:""}</div>
       <button class="mb v${c==="V"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="V" aria-pressed="${c==="V"}" aria-label="${u.nr} ćwiczone">✓</button><button class="mb x${c==="X"?" on":""}" data-act="tmark" data-nr="${u.nr}" data-v="X" aria-pressed="${c==="X"}" aria-label="${u.nr} błąd">✕</button>${
       S.tf==="pop"&&!q?komPop(u.nr).map(x=>`<div class="kom"><b class="num">${fd(S.J[x[0]].data)}</b> ${esc(x[2])}</div>`).join(""):""}${
-      c==="X"?`<textarea class="komt" id="kom-${u.nr}" rows="2" maxlength="300" data-defer data-in="tkom" data-nr="${u.nr}" placeholder="Komentarz: co poprawić (opcjonalnie)" aria-label="Komentarz do ${u.nr}"${pvOn()?" disabled":""}>${esc((oz[u.nr]||[]).find(x=>x[0]===j.id)?.[2]||"")}</textarea>`:""}</div>`});
+      c==="X"?`<textarea class="komt" id="kom-${u.nr}" rows="2" maxlength="300" data-defer data-in="tkom" data-nr="${u.nr}" placeholder="Komentarz: co poprawić (opcjonalnie)" aria-label="Komentarz do ${u.nr}">${esc((oz[u.nr]||[]).find(x=>x[0]===j.id)?.[2]||"")}</textarea>`:""}</div>`});
   h+=`</div><p class="hint">✓ ćwiczone · ✕ błąd do poprawy (można dopisać komentarz – na kolejnej jeździe jest w „Do poprawy”). Ponowne dotknięcie usuwa oznaczenie razem z komentarzem. Kropki po prawej od nazwy to poprzednie jazdy.</p></section>`;
   // miejsca
   const names=[...(S.META?.slowniki?.miejsca||[])];Object.keys(k.miejsca||{}).forEach(n=>{if(!names.includes(n))names.push(n)});

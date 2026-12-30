@@ -162,7 +162,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
 let komP=null,komT=0;
 function komWpisz(p){const k=S.K[p.kid],l=k&&(k.oznaczenia||{})[p.nr],i=l?l.findIndex(x=>x[0]===p.jid&&x[1]==="X"):-1;if(i<0)return null;
   const c=clone(k),t=p.txt.trim();c.oznaczenia[p.nr][i]=t?[p.jid,"X",t]:[p.jid,"X"];return S.K[p.kid]=c}
-function komZapisz(){clearTimeout(komT);const p=komP;komP=null;if(!p||pvOn())return;const c=komWpisz(p);if(c)put("kursanci",c.id,c)}
+function komZapisz(){clearTimeout(komT);const p=komP;komP=null;if(!p)return;const c=komWpisz(p);if(c)put("kursanci",c.id,c)}
 addEventListener("pagehide",komZapisz);document.addEventListener("visibilitychange",()=>{if(document.hidden)komZapisz()});
 document.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.in==="tkom"){const p={kid:S.kid,jid:S.tj,nr:el.dataset.nr,txt:el.value};if(komP&&(komP.nr!==p.nr||komP.jid!==p.jid||komP.kid!==p.kid))komZapisz();
